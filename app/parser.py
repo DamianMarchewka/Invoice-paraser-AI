@@ -1,12 +1,25 @@
-from openai import OpenAI
 import json
+from functools import lru_cache
+from typing import Any
 
-client = OpenAI()
+from openai import OpenAI
+
+from app.core.config import get_settings
 
 
-def parse_invoice(text: str) -> dict:
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
+@lru_cache
+def get_client() -> OpenAI:
+    """Create the client on first use, so importing this module needs no API key."""
+    settings = get_settings()
+    return OpenAI(
+        api_key=settings.openai_api_key.get_secret_value(),
+        timeout=settings.openai_timeout_s,
+    )
+
+
+def parse_invoice(text: str) -> dict[str, Any]:
+    response = get_client().chat.completions.create(
+        model=get_settings().openai_model,
         temperature=0,
         response_format={"type": "json_object"},
         messages=[
@@ -36,4 +49,9 @@ TEXT:
         ]
     )
 
-    return json.loads(response.choices[0].message.content)
+    content = response.choices[0].message.content
+    if content is None:
+        raise ValueError("Model returned an empty response")
+
+    data: dict[str, Any] = json.loads(content)
+    return data

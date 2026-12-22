@@ -1,32 +1,28 @@
-from dotenv import load_dotenv
-import os
-import sys
 import json
+import sys
+from pathlib import Path
 
-load_dotenv()
+from openai import OpenAIError
+from pydantic import ValidationError
 
-if not os.getenv("OPENAI_API_KEY"):
-    raise ValueError("Missing OPENAI_API_KEY in environment")
+# `python app/main.py` puts only `app/` on sys.path; the `app` package needs the project root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-try:
-    from extractor import extractor_text
-    from parser import parse_invoice
-    from schemas import Invoice
-except ImportError:
-    print("Error: Could not import modules.")
-    print("Make sure extractor.py, parser.py, schemas.py are available.")
-    sys.exit(1)
+from app.core.config import get_settings
+from app.extractor import extractor_text
+from app.parser import parse_invoice
+from app.schemas import Invoice
 
 
 def download_path() -> str:
     if len(sys.argv) < 2:
         print("Error: No path provided as a program argument!")
-        print("Usage: python main.py <path_to_pdf>")
+        print("Usage: python app/main.py <path_to_pdf>")
         sys.exit(1)
 
     pdf_path = sys.argv[1]
 
-    if not os.path.exists(pdf_path):
+    if not Path(pdf_path).exists():
         print(f"Error: The path '{pdf_path}' does not exist.")
         sys.exit(1)
 
@@ -34,8 +30,15 @@ def download_path() -> str:
     return pdf_path
 
 
-if __name__ == "__main__":
+def main() -> None:
     user_path = download_path()
+
+    try:
+        get_settings()
+    except ValidationError as e:
+        print("Error: Invalid configuration. Is OPENAI_API_KEY set in the environment or .env?")
+        print(str(e))
+        sys.exit(1)
 
     extracted_text = extractor_text(user_path)
 
@@ -44,13 +47,13 @@ if __name__ == "__main__":
 
     try:
         raw_json = parse_invoice(extracted_text)
-    except Exception as e:
+    except (OpenAIError, ValueError) as e:
         print("\n[ERROR] LLM parsing failed:", str(e))
         sys.exit(1)
 
     try:
-        invoice = Invoice(**raw_json)
-    except Exception as e:
+        invoice = Invoice.model_validate(raw_json)
+    except ValidationError as e:
         print("\n[ERROR] Schema validation failed:")
         print(raw_json)
         print(str(e))
@@ -58,3 +61,7 @@ if __name__ == "__main__":
 
     print("\n--- Parsed JSON ---")
     print(json.dumps(invoice.model_dump(), indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

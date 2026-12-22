@@ -83,15 +83,20 @@ def fake_openai() -> Iterator[FakeOpenAI]:
     thread.join()
 
 
-def run_cli(server: FakeOpenAI, *args: str) -> subprocess.CompletedProcess[str]:
+def run_cli(
+    server: FakeOpenAI,
+    *args: str,
+    command: tuple[str, ...] = ("app/main.py",),
+    api_key: str = "test-key",
+) -> subprocess.CompletedProcess[str]:
     env = os.environ | {
-        "OPENAI_API_KEY": "test-key",
+        "OPENAI_API_KEY": api_key,
         "OPENAI_BASE_URL": f"http://127.0.0.1:{server.server_port}/v1",
         "NO_PROXY": "127.0.0.1",
         "PYTHONIOENCODING": "utf-8",
     }
     return subprocess.run(
-        [sys.executable, "app/main.py", *args],
+        [sys.executable, *command, *args],
         cwd=ROOT,
         env=env,
         capture_output=True,
@@ -101,8 +106,11 @@ def run_cli(server: FakeOpenAI, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_cli_prints_parsed_invoice(fake_openai: FakeOpenAI) -> None:
-    result = run_cli(fake_openai, SAMPLE_PDF)
+@pytest.mark.parametrize(
+    "command", [("app/main.py",), ("-m", "app.main")], ids=["script", "module"]
+)
+def test_cli_prints_parsed_invoice(fake_openai: FakeOpenAI, command: tuple[str, ...]) -> None:
+    result = run_cli(fake_openai, SAMPLE_PDF, command=command)
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert json.loads(result.stdout.split("--- Parsed JSON ---")[1]) == INVOICE
@@ -131,5 +139,15 @@ def test_cli_rejects_bad_path(fake_openai: FakeOpenAI, args: tuple[str, ...]) ->
     result = run_cli(fake_openai, *args)
 
     assert result.returncode != 0
+    assert "Traceback" not in result.stderr
+    assert fake_openai.requests == []
+
+
+def test_cli_reports_missing_api_key(fake_openai: FakeOpenAI) -> None:
+    # An empty variable takes precedence over the developer's real .env file.
+    result = run_cli(fake_openai, SAMPLE_PDF, api_key="")
+
+    assert result.returncode == 1
+    assert "OPENAI_API_KEY" in result.stdout
     assert "Traceback" not in result.stderr
     assert fake_openai.requests == []
