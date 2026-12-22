@@ -1,0 +1,12 @@
+FAKTURA VAT 
+Numer faktury: INV-2026-899 
+Issue date: 19.09.2026 
+Sale date: 15.09.2026
+[ROW] Seller: | Buyer:
+[ROW] Global Trade NL B.V. | TechSol Sp. z o.o.
+[ROW] Keizersgracht 421, 1016 EK Amsterdam, | ul. Świętokrzyska 12, 00-001 Warszawa
+[ROW] Holandia | Tax ID: 5250001234 Tax ID: NL854321098B01
+[ROW] Item / | Quantity | Net price | VAT | Gross value 
+[ROW] Licencja roczna na | 1 | 1200.00 PLN | 0% / np | 1200.00 PLN oprogramowanie SaaS
+Total net: 1200.00 PLN
+Total gross: 1200.00 PLN

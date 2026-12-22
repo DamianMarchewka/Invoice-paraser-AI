@@ -1,0 +1,34 @@
+FAKTURA VAT Nr FV/2026/10/3A
+[ROW] 
+Issue date: 05.10.2026 r. | 
+Sale date: 05.10.2026 r. | Termin płatności: 19.10.2026 r.
+[ROW] SPRZEDAWCA: | NABYWCA:
+[ROW] TechSol Sp. z o.o. | PPHU Omega Sp. k.
+[ROW] ul. Towarowa 14/8 | ul. Piotrkowska 99
+[ROW] 00-839 Warszawa | 90-004 Łódź
+[ROW] Tax ID: 5250001234 | Tax ID: 7251998877
+[ROW] Lp. Item /  (Szczegółowy opis techniczny) | Quantity | Jm. | Cena | Vat | Wartość
+[ROW] netto | brutto
+[ROW] 1 | Kompleksowa usługa programistyczna w ramach | 1 | kpl. | 12 | 23% | 14 760,00
+[ROW] projektu „Sygnał 2026” obejmująca: pełny audyt | 000,00
+dotychczasowej architektury monolitycznej systemu,
+zaprojektowanie rozproszonego środowiska opartego
+na mikro usługach z wykorzystaniem platformy Docker
+oraz Kubernetes, migrację produkcyjnych baz danych
+SQL do klastrów wysokiej dostępności PostgreSQL, a
+także optymalizację zapytań wewnętrznych mającą na
+celu skrócenie czasu odpowiedzi aplikacji o minimum
+35%. Usługa obejmuje również 12-miesięczne wsparcie
+powdrożeniowe i nadzór inżynierski nad systemem.
+[ROW] 2 | Zaawansowane szkolenie dedykowane dla zespołu | 1 | szt. | 4 | 23% | 5 535,00
+[ROW] inżynierów i programistów Nabywcy z zakresu | 500,00
+bezpieczeństwa aplikacji webowych, ze szczególnym
+uwzględnieniem podatności z listy OWASP Top 10,
+metod kryptograficznego zabezpieczania danych
+wrażliwych w locie i w spoczynku, implementacji
+zaawansowanych mechanizmów kontroli dostępu
+opartych na rolach (RBAC) oraz automatyzacji testów
+bezpieczeństwa w potokach CI/CD (DevSecOps).
+Szkolenie przeprowadzone w formie warsztatów
+praktycznych trwających łącznie 40 godzin lekcyjnych.
+Suma Net: 16 500,00 PLN

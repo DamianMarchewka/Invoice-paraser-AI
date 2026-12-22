@@ -1,0 +1,12 @@
+FAKTURA VAT 
+Numer faktury: 2026/AUDYT/04 
+Issue date: 16.09.2026 
+Sale date: 10.09.2026
+[ROW] Seller: | Buyer:
+[ROW] Eko-Energia Sp. z o.o. | TechSol Sp. z o.o.
+[ROW] ul. Zielona 15, 60-002 Poznań | ul. Świętokrzyska 12, 00-001 Warszawa
+[ROW] Tax ID: 7770009876 | Tax ID: 5250001234
+[ROW] Item / | Quantity | Net price | VAT | Gross value 
+[ROW] Szczegółowy audyt | 1 | 6200.00 PLN | 23% | 7626.00 PLN energetyczny budynku
+Total net: 6200.00 PLN
+Total gross: 7626.00 PLN

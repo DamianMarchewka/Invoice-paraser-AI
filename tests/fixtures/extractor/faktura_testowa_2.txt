@@ -1,0 +1,13 @@
+FAKTURA VAT 
+Numer faktury: FV/2026/158 
+Issue date: 15.09.2026 
+Sale date: 15.09.2026
+[ROW] Seller: | Buyer:
+[ROW] Hurtownia Grom Sp. z o.o. | Agencja Pixels S.A.
+[ROW] ul. Przemysłowa 89, 30-001 Kraków | ul. Jasna 7, 50-003 Wrocław
+[ROW] Tax ID: 6760004321 | Tax ID: 8980005678
+[ROW] Item / | Quantity | Net price | VAT | Gross value 
+[ROW] Papier | 10 | 250.00 PLN | 23% | 307.50 PLN kserograficzny A4 Biały
+[ROW] Zestaw długopisów | 5 | 75.00 PLN | 23% | 92.25 PLN żelowych
+Total net: 325.00 PLN
+Total gross: 399.75 PLN

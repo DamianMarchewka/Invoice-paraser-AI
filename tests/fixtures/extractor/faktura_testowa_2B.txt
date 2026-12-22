@@ -1,0 +1,33 @@
+FAKTURA VAT nr FV/2026/09/24B 
+Issue date: 05.10.2026 
+Sale date: 05.10.2026 Termin płatności: 14 dni
+[ROW] SPRZEDAWCA: | NABYWCA:
+[ROW] Hurtownia Biurowa 'Grom' Sp. z o.o. | Agencja Kreatywna 'Pixels' S.A.
+[ROW] ul. Przemysłowa 42, 95-100 Zgierz | ul. Piotrkowska 104, 90-004 Łódź
+[ROW] Tax ID: 7270001234 | Tax ID: 7251998877
+[ROW] Cena | Wartość
+[ROW] Lp. | Item /  | Quantity | VAT
+[ROW] netto | brutto
+[ROW] 1 Papier kserograficzny A4 PolSpeed 80g | 10 22.50 zł | 23% | 276.75 zł
+[ROW] 2 Segregator Esselte A4 75mm czarny | 15 14.20 zł | 23% | 261.99 zł
+[ROW] 3 Długopis sferyczny Bic Cristal niebieski | 100 1.10 zł | 23% | 135.30 zł
+[ROW] 4 Zakreślacz Stabilo Boss Mix kolorów | 20 4.80 zł | 23% | 118.08 zł
+[ROW] 5 Nożyczki biurowe Fiskars 21cm | 5 35.00 zł | 23% | 215.25 zł
+[ROW] 6 Toner do drukarki HP LaserJet Enterprise | 2 420.00 zł | 23% | 1033.20 zł
+[ROW] 7 Skośny pojemnik na dokumenty Durable | 12 18.90 zł | 23% | 278.96 zł
+[ROW] 8 Kostka papierowa biała klejona 9x9cm | 30 3.20 zł | 23% | 118.08 zł
+[ROW] 9 Zszywacz biurowy Novus B4 wydajny | 4 65.00 zł | 23% | 319.80 zł
+[ROW] 10 Zszywki biurowe 24/6 Novus 1000 szt. | 50 1.50 zł | 23% | 92.25 zł
+[ROW] 11 Taśma klejąca Scotch 19mm x 33m | 40 2.80 zł | 23% | 137.76 zł
+[ROW] 12 Korektor w taśmie Tipp-Ex Exact Liner | 15 8.50 zł | 23% | 156.82 zł Tablica magnetyczna suchościeralna
+[ROW] 13 | 1 189.00 zł | 23% | 232.47 zł 120x90
+[ROW] 14 Marker suchościeralny Pilot V-Board | 25 6.20 zł | 23% | 190.65 zł
+[ROW] 15 Gąbka magnetyczna do tablic Memobe | 5 12.00 zł | 23% | 73.80 zł
+[ROW] Przeniesienie: | 3641.16 zł
+[ROW] Z przeniesienia: | 3641.16 zł
+[ROW] 16 Klip biurowy 25mm Grand 12 szt. | 10 4.10 zł | 23% | 50.43 zł
+[ROW] 17 Teczka z gumką A4 kartonowa Mix | 60 2.30 zł | 23% | 169.74 zł
+[ROW] 18 Koperte bezpieczna C4 50 szt. | 3 45.00 zł | 23% | 166.05 zł
+[ROW] 19 Płyn do czyszczenia ekranów LCD 250ml | 8 14.50 zł | 23% | 142.68 zł
+[ROW] 20 Notatnik Oxford A4 w kratkę 80 kartek | 20 11.20 zł | 23% | 275.52 zł
+[ROW] Total do zapłaty: | 4445.58 zł
