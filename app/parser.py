@@ -23,10 +23,7 @@ def parse_invoice(text: str) -> dict[str, Any]:
         temperature=0,
         response_format={"type": "json_object"},
         messages=[
-            {
-                "role": "system",
-                "content": "Return ONLY valid JSON invoice data."
-            },
+            {"role": "system", "content": "Return ONLY valid JSON invoice data."},
             {
                 "role": "user",
                 "content": f"""
@@ -44,9 +41,9 @@ Rules:
 
 TEXT:
 {text}
-"""
-            }
-        ]
+""",
+            },
+        ],
     )
 
     content = response.choices[0].message.content

@@ -12,8 +12,16 @@ asyncio_default_fixture_loop_scope = "function"
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+# Legacy module, excluded until it is rewritten in app/services/extraction/.
+extend-exclude = ["app/extractor.py"]
+force-exclude = true
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
+
+# Legacy module, ignored until it is rewritten in app/services/extraction/.
+[[tool.mypy.overrides]]
+module = "app.extractor"
+ignore_errors = true
