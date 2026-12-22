@@ -1,19 +1,37 @@
-FAKTURA KORYGUJĄCA Numer dokumentu: FKS/2026/10/001
-Do faktury pierwotnej nr: FV/2026/09/145 Issue date korekty: 05.10.2026
+--- PAGE 1 ---
+FAKTURA KORYGUJĄCA
+Numer dokumentu: FKS/2026/10/001
+Do faktury pierwotnej nr: FV/2026/09/145
+Data wystawienia korekty: 05.10.2026
 [ROW] SPRZEDAWCA: | NABYWCA:
 [ROW] TechSol Sp. z o.o. | PPHU Omega Sp. k.
 [ROW] ul. Świętokrzyska 12A | ul. Piotrkowska 99
 [ROW] 00-005 Warszawa | 90-004 Łódź
-[ROW] Tax ID: 5250001234 | Tax ID: 7251998877
+[ROW] NIP: 5250001234 | NIP: 7251998877
 Przyczyna korekty: Zwrot części towaru oraz korekta błędnie naliczonej ceny jednostkowej.
-[ROW] Lp. | Status / | Quantity | Cena Net | VAT | Wartość | Wartość
-[ROW] Pozycja | Net | Gross
-[ROW] 1 | Było: | 5 szt. | 1 200,00 | 23% | 6 000,00 | 7 380,00 Monitor biurowy Profession al 27''
+[ROW] Lp. | Status / | Ilość | Cena Netto | VAT | Wartość | Wartość
+[ROW] Pozycja | Netto | Brutto
+[ROW] 1 | Było: | 5 szt. | 1 200,00 | 23% | 6 000,00 | 7 380,00
+Monitor
+biurowy
+Profession
+al 27''
 [ROW] Winno być: | 3 szt. | 1 200,00 | 23% | 3 600,00 | 4 428,00
-[ROW] Różnica / | -2 szt. | 0,00 | 23% | -2 400,00 | -2 952,00 Korekta:
-[ROW] 2 | Było: | 1 szt. | 2 500,00 | 23% | 2 500,00 | 3 075,00 Licencja na oprogramo wanie graficzne (roczna)
+[ROW] Różnica / | -2 szt. | 0,00 | 23% | -2 400,00 | -2 952,00
+Korekta:
+[ROW] 2 | Było: | 1 szt. | 2 500,00 | 23% | 2 500,00 | 3 075,00
+Licencja na
+oprogramo
+wanie
+graficzne
+(roczna)
+--- PAGE 2 ---
 [ROW] Winno być: | 1 szt. | 2 100,00 | 23% | 2 100,00 | 2 583,00
-[ROW] Różnica / | 0 szt. | -400,00 | 23% | -400,00 | -492,00 Korekta:
-[ROW] Suma przed korektą (Net / | 8 500,00 PLN | 10 455,00 PLN Gross):
-[ROW] Suma po korekcie (Net / | 5 700,00 PLN | 7 011,00 PLN Gross):
-[ROW] KWOTA DO ZWROTU DLA | -2 800,00 PLN | -3 444,00 PLN NABYWCY:
+[ROW] Różnica / | 0 szt. | -400,00 | 23% | -400,00 | -492,00
+Korekta:
+[ROW] Suma przed korektą (Netto / | 8 500,00 PLN | 10 455,00 PLN
+Brutto):
+[ROW] Suma po korekcie (Netto / | 5 700,00 PLN | 7 011,00 PLN
+Brutto):
+[ROW] KWOTA DO ZWROTU DLA | -2 800,00 PLN | -3 444,00 PLN
+NABYWCY:

@@ -1,14 +1,21 @@
-FAKTURA VAT 
-Numer faktury: FV/2026/09/001 
-Issue date: 18.09.2026 
-Sale date: 18.09.2026
-[ROW] Seller: | Buyer:
+--- PAGE 1 ---
+FAKTURA VAT
+Numer faktury: FV/2026/09/001
+Data wystawienia: 18.09.2026
+Data sprzedaży: 18.09.2026
+[ROW] Sprzedawca: | Nabywca:
 [ROW] EduCore Szkolenia s.c. | PPHU Omega Sp. k.
 [ROW] ul. Akademicka 3, 20-004 Lublin | ul. Główna 45, 90-002 Łódź
-[ROW] Tax ID: 7120004567 | Tax ID: 7251998877
-[ROW] Item / | Quantity | Net price | VAT | Gross value 
-[ROW] Certyfikowane | 2 | 3000.00 PLN | zw | 3000.00 PLN szkolenie z cyberbezpieczeństw a
-[ROW] Podręcznik | 2 | 180.00 PLN | 5% | 189.00 PLN administratora sieci (Książka)
-[ROW] Konsultacje | 1 | 500.00 PLN | 23% | 615.00 PLN powdrożeniowe
-Total net: 3680.00 PLN
-Total gross: 3804.00 PLN
+[ROW] NIP: 7120004567 | NIP: 7251998877
+[ROW] Nazwa towaru / | Ilość | Cena netto | VAT | Wartość brutto
+usługi
+[ROW] Certyfikowane | 2 | 3000.00 PLN | zw | 3000.00 PLN
+szkolenie z
+cyberbezpieczeństw
+a
+[ROW] Podręcznik | 2 | 180.00 PLN | 5% | 189.00 PLN
+administratora sieci
+(Książka)
+[ROW] Konsultacje | 1 | 500.00 PLN | 23% | 615.00 PLN
+powdrożeniowe
+[ROW] Razem: | 3680.00 PLN | 3804.00 PLN

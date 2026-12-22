@@ -1,19 +1,23 @@
+--- PAGE 1 ---
 FAKTURA VAT Nr FV/2026/10/3B
-[ROW] 
-Issue date: 05.10.2026 r. | 
-Sale date: 05.10.2026 r. | Termin płatności: 19.10.2026 r.
+[ROW] Data wystawienia: 05.10.2026 r. | | | Data sprzedaży: 05.10.2026 r. | | | Termin płatności: 19.10.2026 r.
 [ROW] SPRZEDAWCA: | NABYWCA:
 [ROW] TechSol Sp. z o.o. | PPHU Omega Sp. k.
 [ROW] ul. Towarowa 14/8 | ul. Piotrkowska 99
 [ROW] 00-839 Warszawa | 90-004 Łódź
-[ROW] Tax ID: 5250001234 | Tax ID: 7251998877
-[ROW] Lp. Item /  (Szczegółowy opis techniczny) | Quantity | Jm. | Cena | Vat | Wartość
+[ROW] NIP: 5250001234 | NIP: 7251998877
+[ROW] Lp. | Nazwa towaru / usługi (Szczegółowy opis techniczny) | Ilość | Jm. | Cena | Vat | Wartość
 [ROW] netto | brutto
 [ROW] 1 | Zintegrowany Pakiet Usług Informatycznych ERP / | 1 | kpl. | 15 | 23% | 18 450,00
 [ROW] CRM | 000,00
-[ROW] - Konsultacje biznesowe i analiza przedwdrożeniowa | 0,00 | 23% | 0,00 (20h)
+[ROW] - Konsultacje biznesowe i analiza przedwdrożeniowa | 0,00 | 23% | 0,00
+(20h)
 - Licencja na moduł produkcyjny oraz magazynowy
 [ROW] - Migracja struktur danych i integracja z API banku | 0,00 | 23% | 0,00
-[ROW] 2 | Roczny Abonament Hostingowy (Serwer | 12 | msc. | 300,00 | 23% | 4 428,00 Dedykowany Cloud)
+[ROW] 2 | Roczny Abonament Hostingowy (Serwer | 12 | msc. | 300,00 | 23% | 4 428,00
+Dedykowany Cloud)
 - Przepustowość 1 Gbps bez limitu transferu
-[ROW] - Dedykowany adres IP wraz z certyfikatem SSL EV | 0,00 | 23% | 0,00 Suma Net: 18 600,00 PLN
+[ROW] - Dedykowany adres IP wraz z certyfikatem SSL EV | 0,00 | 23% | 0,00
+Suma Netto: 18 600,00 PLN
+Kwota VAT (23%): 4 278,00 PLN
+RAZEM DO ZAPŁATY: 22 878,00 PLN

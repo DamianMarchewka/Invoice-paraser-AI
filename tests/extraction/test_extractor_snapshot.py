@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from app.extractor import extractor_text
+from app.services.extraction.pdf_text import extract_text
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN_DIR = ROOT / "tests" / "fixtures" / "extractor"
@@ -24,7 +24,7 @@ def test_sample_pdfs_are_present() -> None:
 @pytest.mark.parametrize("pdf_path", PDF_PATHS, ids=lambda path: path.stem)
 def test_extractor_output_matches_golden_file(pdf_path: Path) -> None:
     golden_path = GOLDEN_DIR / f"{pdf_path.stem}.txt"
-    actual = extractor_text(str(pdf_path))
+    actual = extract_text(pdf_path)
 
     if os.getenv("UPDATE_GOLDEN") == "1":
         golden_path.write_text(actual, encoding="utf-8")

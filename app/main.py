@@ -12,6 +12,7 @@ from app.core.config import get_settings
 from app.extractor import extractor_text
 from app.parser import parse_invoice
 from app.schemas import Invoice
+from app.services.extraction.errors import PDFExtractionError
 
 
 def download_path() -> str:
@@ -40,7 +41,11 @@ def main() -> None:
         print(str(e))
         sys.exit(1)
 
-    extracted_text = extractor_text(user_path)
+    try:
+        extracted_text = extractor_text(user_path)
+    except PDFExtractionError as e:
+        print(f"Error: {e}.")
+        sys.exit(1)
 
     print("\n--- Extracted text ---")
     print(extracted_text)

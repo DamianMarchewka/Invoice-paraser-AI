@@ -151,3 +151,15 @@ def test_cli_reports_missing_api_key(fake_openai: FakeOpenAI) -> None:
     assert "OPENAI_API_KEY" in result.stdout
     assert "Traceback" not in result.stderr
     assert fake_openai.requests == []
+
+
+def test_cli_reports_unreadable_pdf(fake_openai: FakeOpenAI, tmp_path: Path) -> None:
+    path = tmp_path / "broken.pdf"
+    path.write_bytes(b"not a pdf")
+
+    result = run_cli(fake_openai, str(path))
+
+    assert result.returncode == 1
+    assert "corrupted" in result.stdout
+    assert "Traceback" not in result.stderr
+    assert fake_openai.requests == []

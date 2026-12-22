@@ -1,7 +1,19 @@
-[ROW] 
-FAKTURA VAT nr FV/2026/10/102 | SPRZEDAWCA Hurtownia Grom Sp. z o.o.
-[ROW] NABYWCA: | ul. Towarowa 4
-[ROW] Agencja Pixels S.A. | 00-999 Warszawa
-[ROW] ul. Mazowiecka 9, 30-002 Kraków | Tax ID: 5221112233 Tax ID: 6762334455 KONTAKT:
-[ROW] Nazwa | Quantity | Net | Gross | tel: +48 22 123 45 67 email: biuro@grom.pl
-[ROW] Audyt UX | 1 | 3 500,00 zł 4 305,00 zł systemu
+--- PAGE 1 ---
+--- BODY ---
+FAKTURA VAT nr FV/2026/10/102
+NABYWCA:
+Agencja Pixels S.A.
+ul. Mazowiecka 9, 30-002 Kraków
+NIP: 6762334455
+[ROW] Nazwa | Ilość | Netto | Brutto
+[ROW] Audyt UX | 1 | 3 500,00 zł | 4 305,00 zł
+systemu
+--- PANEL ---
+SPRZEDAWCA
+Hurtownia Grom Sp. z o.o.
+ul. Towarowa 4
+00-999 Warszawa
+NIP: 5221112233
+KONTAKT:
+tel: +48 22 123 45 67
+email: biuro@grom.pl

@@ -1,13 +1,16 @@
-FAKTURA VAT 
-Numer faktury: FV/2026/09/104 
-Issue date: 12.09.2026 
-Sale date: 11.09.2026
-[ROW] Seller: | Buyer:
+--- PAGE 1 ---
+FAKTURA VAT
+Numer faktury: FV/2026/09/104
+Data wystawienia: 12.09.2026
+Data sprzedaży: 11.09.2026
+[ROW] Sprzedawca: | Nabywca:
 [ROW] TechSol Sp. z o.o. | PPHU Omega Sp. k.
 [ROW] ul. Świętokrzyska 12, 00-001 Warszawa | ul. Główna 45, 90-002 Łódź
-[ROW] Tax ID: 5250001234 | Tax ID: 7251998877
-[ROW] Item / | Quantity | Net price | VAT | Gross value 
-[ROW] Konsultacje IT - | 1 | 4500.00 PLN | 23% | 5535.00 PLN Rozwój architektury
-[ROW] Wdrożenie modułu | 1 | 2800.00 PLN | 23% | 3444.00 PLN API
-Total net: 7300.00 PLN
-Total gross: 8979.00 PLN
+[ROW] NIP: 5250001234 | NIP: 7251998877
+[ROW] Nazwa towaru / | Ilość | Cena netto | VAT | Wartość brutto
+usługi
+[ROW] Konsultacje IT - | 1 | 4500.00 PLN | 23% | 5535.00 PLN
+Rozwój architektury
+[ROW] Wdrożenie modułu | 1 | 2800.00 PLN | 23% | 3444.00 PLN
+API
+[ROW] Razem: | 7300.00 PLN | 8979.00 PLN

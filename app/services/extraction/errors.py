@@ -1,0 +1,6 @@
+class PDFExtractionError(Exception):
+    """The PDF cannot be read, e.g. it is corrupted or password-protected."""
+
+
+class EmptyPDFError(PDFExtractionError):
+    """The PDF has no text layer, most likely it is a scan."""

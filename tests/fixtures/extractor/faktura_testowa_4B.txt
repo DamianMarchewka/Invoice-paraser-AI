@@ -1,16 +1,36 @@
-FAKTURA KORYGUJĄCA Numer dokumentu: FKS/2026/10/002
-Do faktury pierwotnej nr: FV/2026/09/280 Issue date korekty: 05.10.2026
+--- PAGE 1 ---
+FAKTURA KORYGUJĄCA
+Numer dokumentu: FKS/2026/10/002
+Do faktury pierwotnej nr: FV/2026/09/280
+Data wystawienia korekty: 05.10.2026
 [ROW] SPRZEDAWCA: | NABYWCA:
 [ROW] TechSol Sp. z o.o. | PPHU Omega Sp. k.
 [ROW] ul. Świętokrzyska 12A | ul. Piotrkowska 99
 [ROW] 00-005 Warszawa | 90-004 Łódź
-[ROW] Tax ID: 5250001234 | Tax ID: 7251998877
-Przyczyna korekty: Przyznanie zbiorczego rabatu handlowego / potransakcyjnego obniżającego wartość zakupów.
-[ROW] Lp. | Nazwa | Quantity | Cena Net | VAT | Wartość | Wartość
-[ROW] towaru / | Net | Gross  (Korekta)
-[ROW] 1 | Udzielony | 1 usł. | -500,00 | 23% | -500,00 | -615,00 upust cenowy - Audyt systemowy
-[ROW] 2 | Korekta | -10 szt. | 25,00 | 23% | -250,00 | -307,50 wolumeno wa - Zwrot opakowań zbiorczych
-[ROW] 3 | Rabat | 1 komplet | -450,00 | 23% | -450,00 | -553,50 asortyment owy - Materiały
-eksploatac yjne
-[ROW] RAZEM KOREKTA (WARTOŚĆ | -1 200,00 PLN | -1 476,00 PLN UJEMNA):
+[ROW] NIP: 5250001234 | NIP: 7251998877
+Przyczyna korekty: Przyznanie zbiorczego rabatu handlowego / potransakcyjnego
+obniżającego wartość zakupów.
+[ROW] Lp. | Nazwa | Ilość | Cena Netto | VAT | Wartość | Wartość
+[ROW] towaru / | Netto | Brutto
+usługi
+(Korekta)
+[ROW] 1 | Udzielony | 1 usł. | -500,00 | 23% | -500,00 | -615,00
+upust
+cenowy -
+Audyt
+systemowy
+[ROW] 2 | Korekta | -10 szt. | 25,00 | 23% | -250,00 | -307,50
+wolumeno
+wa - Zwrot
+opakowań
+zbiorczych
+[ROW] 3 | Rabat | 1 komplet | -450,00 | 23% | -450,00 | -553,50
+asortyment
+owy -
+Materiały
+--- PAGE 2 ---
+eksploatac
+yjne
+[ROW] RAZEM KOREKTA (WARTOŚĆ | -1 200,00 PLN | -1 476,00 PLN
+UJEMNA):
 [ROW] DO ZWROTU DLA NABYWCY: | -1 200,00 PLN | -1 476,00 PLN
