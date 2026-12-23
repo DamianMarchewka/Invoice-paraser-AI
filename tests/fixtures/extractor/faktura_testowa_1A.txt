@@ -21,8 +21,8 @@ NABYWCA:
 PPHU Omega Sp. k.
 ul. Piotrkowska 45, 90-001 Łódź
 NIP: 7251998877
-[ROW] Lp. | Nazwa | Ilość | Cena | Wartość
-[ROW] usługi | netto | brutto
+[ROW] Lp. | Nazwa | Ilość | Cena netto | Wartość brutto
+usługi
 [ROW] 1 | Konsultacj | 10 godz. | 250,00 zł | 3 075,00
 [ROW] e IT - | zł
 Architektur

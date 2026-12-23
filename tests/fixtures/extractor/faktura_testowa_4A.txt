@@ -9,8 +9,8 @@ Data wystawienia korekty: 05.10.2026
 [ROW] 00-005 Warszawa | 90-004 Łódź
 [ROW] NIP: 5250001234 | NIP: 7251998877
 Przyczyna korekty: Zwrot części towaru oraz korekta błędnie naliczonej ceny jednostkowej.
-[ROW] Lp. | Status / | Ilość | Cena Netto | VAT | Wartość | Wartość
-[ROW] Pozycja | Netto | Brutto
+[ROW] Lp. | Status / | Ilość | Cena Netto | VAT | Wartość Netto | Wartość Brutto
+Pozycja
 [ROW] 1 | Było: | 5 szt. | 1 200,00 | 23% | 6 000,00 | 7 380,00
 Monitor
 biurowy

@@ -2,6 +2,9 @@
 
 It mirrors `CanonicalInvoice`, but every field is required (missing data is null) and amounts
 and dates are plain strings. Field descriptions are part of the prompt.
+
+`totals_source` exists only here. It lets the code check that the document really has a summary
+line, because the model invents totals on documents that have none.
 """
 
 from typing import Annotated, Literal
@@ -15,7 +18,9 @@ LLMAmount = Annotated[
 LLMDate = Annotated[str, Field(description="Date as YYYY-MM-DD")]
 LLMVatRate = Annotated[
     Literal["23", "8", "5", "0", "ZW", "NP", "OO"],
-    Field(description="ZW = exempt (zw.), NP = not subject to VAT (np.), OO = reverse charge"),
+    Field(
+        description="ZW = exempt (zw.), NP = not subject to VAT (np.), OO = reverse charge. '0% / np' is NP"
+    ),
 ]
 
 
@@ -48,11 +53,13 @@ class LLMVatSummaryRow(LLMModel):
 class LLMLineItem(LLMModel):
     name: str
     quantity: LLMAmount | None
-    unit: str | None
+    unit: str | None = Field(description="Unit as printed, e.g. godz.; null if not printed")
     unit_price: LLMAmount | None = Field(description="Unit price as printed on the invoice")
     vat_rate: LLMVatRate | None
-    net_amount: LLMAmount | None
-    gross_amount: LLMAmount | None
+    net_amount: LLMAmount | None = Field(
+        description="Wartość netto of this row; null if there is no such column"
+    )
+    gross_amount: LLMAmount | None = Field(description="Wartość brutto of this row")
 
 
 class LLMCorrectedInvoiceRef(LLMModel):
@@ -74,12 +81,16 @@ class LLMInvoiceExtraction(LLMModel):
         description="CORRECTION for a correcting invoice (faktura korygująca)"
     )
     calculation_mode: Literal["NET", "GROSS"] = Field(
-        description="NET if VAT is calculated from net prices, GROSS if from gross prices"
+        description="GROSS only if unit prices are printed as gross (cena brutto), otherwise NET. "
+        "A gross value column does not matter"
     )
     invoice_number: str | None = Field(description="Number of this document")
     issue_date: LLMDate | None
     sale_date: LLMDate | None
-    due_date: LLMDate | None
+    due_date: LLMDate | None = Field(description="Only a printed date, never calculated")
+    payment_term_days: int | None = Field(
+        description="Payment term printed as a number of days, e.g. 14 for 'Termin płatności: 14 dni'"
+    )
     seller: LLMParty
     buyer: LLMParty
     currency: str | None = Field(description="ISO 4217 code, e.g. PLN")
@@ -89,8 +100,13 @@ class LLMInvoiceExtraction(LLMModel):
     split_payment: bool | None = Field(
         description="True if the text contains 'mechanizm podzielonej płatności', otherwise null"
     )
+    totals_source: str | None = Field(
+        description="All printed summary lines with the document totals, quoted word for word, e.g. "
+        "'Razem: 7300.00 PLN 8979.00 PLN'. null if the document ends after the line items. "
+        "A line item or a table header is never a summary line"
+    )
     totals: LLMTotals = Field(
-        description="For a CORRECTION: the difference (after minus before), usually negative"
+        description="Amounts from totals_source, all null if it is null. For a CORRECTION: the difference (after minus before), usually negative"
     )
     vat_summary: list[LLMVatSummaryRow] = Field(
         description="One row per VAT rate. For a CORRECTION: differences"

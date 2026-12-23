@@ -180,7 +180,7 @@ def test_llm_contract_matches_canonical_model() -> None:
     llm = LLMInvoiceExtraction.model_json_schema()
     canonical = CanonicalInvoice.model_json_schema()
 
-    assert set(llm["properties"]) == set(canonical["properties"]) - {
+    assert set(llm["properties"]) - {"totals_source"} == set(canonical["properties"]) - {
         "status",
         "validation_warnings",
     }

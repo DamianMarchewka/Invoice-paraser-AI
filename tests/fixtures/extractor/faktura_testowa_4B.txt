@@ -10,8 +10,8 @@ Data wystawienia korekty: 05.10.2026
 [ROW] NIP: 5250001234 | NIP: 7251998877
 Przyczyna korekty: Przyznanie zbiorczego rabatu handlowego / potransakcyjnego
 obniżającego wartość zakupów.
-[ROW] Lp. | Nazwa | Ilość | Cena Netto | VAT | Wartość | Wartość
-[ROW] towaru / | Netto | Brutto
+[ROW] Lp. | Nazwa | Ilość | Cena Netto | VAT | Wartość Netto | Wartość Brutto
+towaru /
 usługi
 (Korekta)
 [ROW] 1 | Udzielony | 1 usł. | -500,00 | 23% | -500,00 | -615,00

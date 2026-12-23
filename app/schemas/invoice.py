@@ -83,6 +83,8 @@ class CanonicalInvoice(CanonicalModel):
     issue_date: InvoiceDate | None = None
     sale_date: InvoiceDate | None = None
     due_date: InvoiceDate | None = None
+    payment_term_days: int | None = Field(default=None, ge=0)
+    """Payment term printed as a number of days, when there may be no due date."""
     seller: Party = Field(default_factory=Party)
     buyer: Party = Field(default_factory=Party)
     currency: Currency = "PLN"

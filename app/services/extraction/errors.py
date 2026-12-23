@@ -4,3 +4,7 @@ class PDFExtractionError(Exception):
 
 class EmptyPDFError(PDFExtractionError):
     """The PDF has no text layer, most likely it is a scan."""
+
+
+class LLMExtractionError(Exception):
+    """The model did not return usable invoice data. The message never contains invoice data."""

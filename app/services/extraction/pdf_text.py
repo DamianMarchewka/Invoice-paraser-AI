@@ -1,8 +1,10 @@
 """Convert a PDF with a text layer to plain text that keeps lines, columns and side panels.
 
-The text is never translated, filtered or rewritten: every word of the PDF reaches the LLM.
+The text is never translated, filtered or rewritten: every word of the PDF reaches the LLM. Only
+the rest of a price or a price header wrapped inside a table cell is moved, to its first line.
 """
 
+import re
 import statistics
 from itertools import pairwise
 from pathlib import Path
@@ -15,12 +17,20 @@ from pdfplumber.utils.exceptions import PdfminerException
 from app.services.extraction.errors import EmptyPDFError, PDFExtractionError
 
 type Word = dict[str, Any]
+type Cell = list[Word]
 type Box = tuple[float, float, float, float]
 
 # Words belong to one line if their tops differ by less than this part of the word height.
 LINE_TOLERANCE = 0.6
 # A horizontal gap wider than this part of the word height starts a new column.
 COLUMN_GAP = 0.8
+
+# Cells wrapped inside a narrow column: first part, second part, maximum distance in lines.
+# Header parts can have a line of vertically centered headers between them.
+WRAPPED_CELLS = (
+    (re.compile(r"-?\d{1,3}( \d{3})*"), re.compile(r"\d{3}[.,]\d{2}"), 1),
+    (re.compile(r"cena|wartość", re.IGNORECASE), re.compile(r"netto|brutto", re.IGNORECASE), 2),
+)
 
 PANEL_MIN_HEIGHT = 100.0
 PANEL_MAX_WIDTH_RATIO = 0.45
@@ -104,7 +114,9 @@ def _is_side_panel(inside: list[Word], outside: list[Word]) -> bool:
 
 
 def _render_words(words: list[Word]) -> str:
-    return "\n".join(_render_line(line) for line in _group_into_lines(words))
+    rows = [_split_into_cells(line) for line in _group_into_lines(words)]
+    _join_wrapped_cells(rows)
+    return "\n".join(_render_row(row) for row in rows if row)
 
 
 def _group_into_lines(words: list[Word]) -> list[list[Word]]:
@@ -123,17 +135,58 @@ def _group_into_lines(words: list[Word]) -> list[list[Word]]:
     return [sorted(line, key=lambda word: word["x0"]) for line in lines]
 
 
-def _render_line(line: list[Word]) -> str:
-    """Join words with spaces and columns with ` | `. Lines with columns start with `[ROW]`."""
+def _split_into_cells(line: list[Word]) -> list[Cell]:
     column_gap = COLUMN_GAP * max(_height(word) for word in line)
 
-    text = line[0]["text"]
-    is_row = False
+    cells = [[line[0]]]
     for previous, word in pairwise(line):
-        starts_column = word["x0"] - previous["x1"] > column_gap
-        is_row = is_row or starts_column
-        text += (" | " if starts_column else " ") + word["text"]
-    return f"[ROW] {text}" if is_row else text
+        if word["x0"] - previous["x1"] > column_gap:
+            cells.append([word])
+        else:
+            cells[-1].append(word)
+    return cells
+
+
+def _join_wrapped_cells(rows: list[list[Cell]]) -> None:
+    """Move the rest of a wrapped price or price header back to its beginning.
+
+    `12` with `000,00` below it becomes `12 000,00`, and `Cena` with `netto` below it becomes
+    `Cena netto`. Otherwise the model reads the price as 12 and mixes up net and gross columns.
+    """
+    for index, row in enumerate(rows):
+        for cell in list(row):
+            if len(cell) != 1:
+                continue
+            for start, end, max_distance in WRAPPED_CELLS:
+                if not end.fullmatch(cell[0]["text"]):
+                    continue
+                upper = _find_upper_cell(rows[max(0, index - max_distance) : index], cell, start)
+                if upper is not None:
+                    upper.append(cell[0])
+                    row.remove(cell)
+                    break
+
+
+def _find_upper_cell(rows: list[list[Cell]], cell: Cell, start: re.Pattern[str]) -> Cell | None:
+    for row in reversed(rows):
+        for upper in row:
+            if start.fullmatch(_cell_text(upper)) and _overlaps(upper, cell):
+                return upper
+    return None
+
+
+def _overlaps(upper: Cell, lower: Cell) -> bool:
+    return bool(upper[0]["x0"] < lower[-1]["x1"] and lower[0]["x0"] < upper[-1]["x1"])
+
+
+def _render_row(row: list[Cell]) -> str:
+    """Join cells with ` | `. Lines with more than one cell start with `[ROW]`."""
+    text = " | ".join(_cell_text(cell) for cell in row)
+    return f"[ROW] {text}" if len(row) > 1 else text
+
+
+def _cell_text(cell: Cell) -> str:
+    return " ".join(word["text"] for word in cell)
 
 
 def _height(word: Word) -> float:

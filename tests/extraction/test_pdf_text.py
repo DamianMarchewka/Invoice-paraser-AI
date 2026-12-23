@@ -6,7 +6,7 @@ import pypdfium2 as pdfium
 import pytest
 
 from app.services.extraction.errors import EmptyPDFError, PDFExtractionError
-from app.services.extraction.pdf_text import Word, _is_side_panel, _render_line, extract_text
+from app.services.extraction.pdf_text import Word, _is_side_panel, _render_words, extract_text
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 PDFS_BY_NAME = {path.stem: path for path in sorted(DATA_DIR.rglob("*.pdf"))}
@@ -48,7 +48,7 @@ def test_left_panel_is_separated_from_body() -> None:
 
     assert "PL 45 1020 1026 0000 9102\n0345 6789" in panel
     assert "TechSol" not in panel
-    assert "[ROW] Lp. | Nazwa | Ilość | Cena | Wartość" in body
+    assert "[ROW] Lp. | Nazwa | Ilość | Cena netto | Wartość brutto" in body
 
 
 def test_right_panel_is_separated_from_body() -> None:
@@ -80,8 +80,8 @@ def test_pages_are_marked() -> None:
 def test_wide_gap_starts_a_column() -> None:
     line = [make_word("10", 0, 0), make_word("szt.", 23, 0), make_word("4,00", 60, 0)]
 
-    assert _render_line(line) == "[ROW] 10 szt. | 4,00"
-    assert _render_line(line[:2]) == "10 szt."
+    assert _render_words(line) == "[ROW] 10 szt. | 4,00"
+    assert _render_words(line[:2]) == "10 szt."
 
 
 def test_pdf_without_text_layer(tmp_path: Path) -> None:
@@ -100,3 +100,25 @@ def test_corrupted_pdf(tmp_path: Path) -> None:
 
     with pytest.raises(PDFExtractionError):
         extract_text(path)
+
+
+def test_wrapped_price_is_joined() -> None:
+    assert "| 1 | kpl. | 12 000,00 | 23% | 14 760,00" in extract_sample("3A")
+    assert "| 1 | kpl. | 15 000,00 | 23% | 18 450,00" in extract_sample("3B")
+
+
+def test_number_from_another_column_is_not_joined() -> None:
+    words = [make_word("12", 100, 0), make_word("Item", 0, 0), make_word("500,00", 200, 15)]
+
+    assert _render_words(words) == "[ROW] Item | 12\n500,00"
+
+
+def test_complete_number_is_not_joined() -> None:
+    words = [make_word("12,00", 100, 0), make_word("500,00", 100, 15)]
+
+    assert _render_words(words) == "12,00\n500,00"
+
+
+def test_wrapped_price_headers_are_joined() -> None:
+    assert "[ROW] Cena netto | Wartość brutto" in extract_sample("2A")
+    assert "| Cena Netto | VAT | Wartość Netto | Wartość Brutto" in extract_sample("4A")

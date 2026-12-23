@@ -6,10 +6,9 @@ FAKTURA VAT Nr FV/2026/10/3A
 [ROW] ul. Towarowa 14/8 | ul. Piotrkowska 99
 [ROW] 00-839 Warszawa | 90-004 Łódź
 [ROW] NIP: 5250001234 | NIP: 7251998877
-[ROW] Lp. | Nazwa towaru / usługi (Szczegółowy opis techniczny) | Ilość | Jm. | Cena | Vat | Wartość
-[ROW] netto | brutto
-[ROW] 1 | Kompleksowa usługa programistyczna w ramach | 1 | kpl. | 12 | 23% | 14 760,00
-[ROW] projektu „Sygnał 2026” obejmująca: pełny audyt | 000,00
+[ROW] Lp. | Nazwa towaru / usługi (Szczegółowy opis techniczny) | Ilość | Jm. | Cena netto | Vat | Wartość brutto
+[ROW] 1 | Kompleksowa usługa programistyczna w ramach | 1 | kpl. | 12 000,00 | 23% | 14 760,00
+projektu „Sygnał 2026” obejmująca: pełny audyt
 dotychczasowej architektury monolitycznej systemu,
 zaprojektowanie rozproszonego środowiska opartego
 na mikro usługach z wykorzystaniem platformy Docker
@@ -19,8 +18,8 @@ także optymalizację zapytań wewnętrznych mającą na
 celu skrócenie czasu odpowiedzi aplikacji o minimum
 35%. Usługa obejmuje również 12-miesięczne wsparcie
 powdrożeniowe i nadzór inżynierski nad systemem.
-[ROW] 2 | Zaawansowane szkolenie dedykowane dla zespołu | 1 | szt. | 4 | 23% | 5 535,00
-[ROW] inżynierów i programistów Nabywcy z zakresu | 500,00
+[ROW] 2 | Zaawansowane szkolenie dedykowane dla zespołu | 1 | szt. | 4 500,00 | 23% | 5 535,00
+inżynierów i programistów Nabywcy z zakresu
 bezpieczeństwa aplikacji webowych, ze szczególnym
 uwzględnieniem podatności z listy OWASP Top 10,
 metod kryptograficznego zabezpieczania danych

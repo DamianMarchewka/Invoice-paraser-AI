@@ -2,7 +2,6 @@ import json
 import sys
 from pathlib import Path
 
-from openai import OpenAIError
 from pydantic import ValidationError
 
 # `python app/main.py` puts only `app/` on sys.path; the `app` package needs the project root.
@@ -12,7 +11,7 @@ from app.core.config import get_settings
 from app.extractor import extractor_text
 from app.parser import parse_invoice
 from app.schemas import Invoice
-from app.services.extraction.errors import PDFExtractionError
+from app.services.extraction.errors import LLMExtractionError, PDFExtractionError
 
 
 def download_path() -> str:
@@ -52,7 +51,7 @@ def main() -> None:
 
     try:
         raw_json = parse_invoice(extracted_text)
-    except (OpenAIError, ValueError) as e:
+    except LLMExtractionError as e:
         print("\n[ERROR] LLM parsing failed:", str(e))
         sys.exit(1)
 

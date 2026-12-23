@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr = Field(min_length=1)
     openai_model: str = "gpt-4o-mini"
     openai_timeout_s: float = Field(default=60.0, gt=0)
+    llm_max_retries: int = Field(default=2, ge=0)
 
 
 @lru_cache

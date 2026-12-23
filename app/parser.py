@@ -1,54 +1,33 @@
-import json
-from functools import lru_cache
+"""Compatibility shim with the flat v0.1 result, removed once the CLI uses the workflow service."""
+
+import asyncio
+from decimal import Decimal
 from typing import Any
 
-from openai import OpenAI
-
-from app.core.config import get_settings
-
-
-@lru_cache
-def get_client() -> OpenAI:
-    """Create the client on first use, so importing this module needs no API key."""
-    settings = get_settings()
-    return OpenAI(
-        api_key=settings.openai_api_key.get_secret_value(),
-        timeout=settings.openai_timeout_s,
-    )
+from app.services.extraction.llm_parser import parse_invoice_text
 
 
 def parse_invoice(text: str) -> dict[str, Any]:
-    response = get_client().chat.completions.create(
-        model=get_settings().openai_model,
-        temperature=0,
-        response_format={"type": "json_object"},
-        messages=[
-            {"role": "system", "content": "Return ONLY valid JSON invoice data."},
-            {
-                "role": "user",
-                "content": f"""
-Extract invoice data from text.
+    invoice = asyncio.run(parse_invoice_text(text))
+    totals = invoice.totals
 
-Return JSON with fields:
-invoice_number, issue_date, seller_name, seller_tax_id,
-buyer_name, buyer_tax_id, net_amount, tax_amount, gross_amount, currency
+    tax_amount = totals.total_vat
+    if tax_amount is None and totals.total_net is not None and totals.total_gross is not None:
+        tax_amount = totals.total_gross - totals.total_net
 
-Rules:
-- no guessing
-- null if missing
-- dates YYYY-MM-DD
-- numbers as float
+    return {
+        "invoice_number": invoice.invoice_number,
+        "issue_date": invoice.issue_date.isoformat() if invoice.issue_date else None,
+        "seller_name": invoice.seller.name,
+        "seller_tax_id": invoice.seller.tax_id,
+        "buyer_name": invoice.buyer.name,
+        "buyer_tax_id": invoice.buyer.tax_id,
+        "net_amount": _to_float(totals.total_net),
+        "tax_amount": _to_float(tax_amount),
+        "gross_amount": _to_float(totals.total_gross),
+        "currency": invoice.currency,
+    }
 
-TEXT:
-{text}
-""",
-            },
-        ],
-    )
 
-    content = response.choices[0].message.content
-    if content is None:
-        raise ValueError("Model returned an empty response")
-
-    data: dict[str, Any] = json.loads(content)
-    return data
+def _to_float(amount: Decimal | None) -> float | None:
+    return None if amount is None else float(amount)

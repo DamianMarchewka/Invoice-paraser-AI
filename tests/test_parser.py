@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_parser_can_be_imported_without_api_key() -> None:
     result = subprocess.run(
-        [sys.executable, "-c", "import app.parser"],
+        [sys.executable, "-c", "import app.parser, app.services.extraction.llm_parser"],
         cwd=ROOT,
         env={},
         capture_output=True,
