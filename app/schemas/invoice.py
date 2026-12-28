@@ -92,6 +92,8 @@ class CanonicalInvoice(CanonicalModel):
     payment_method: str | None = None
     bank_account: BankAccount | None = None
     split_payment: bool | None = None
+    annex15_goods: bool | None = None
+    """Whether anything sold is listed in annex 15 to the Polish VAT Act. None if unknown."""
     totals: InvoiceTotals = Field(default_factory=InvoiceTotals)
     vat_summary: list[VatSummaryRow] = Field(default_factory=list)
     line_items: list[InvoiceLineItem] = Field(default_factory=list)
@@ -99,3 +101,5 @@ class CanonicalInvoice(CanonicalModel):
 
     status: DocumentStatus = DocumentStatus.NEEDS_REVIEW
     validation_warnings: list[str] = Field(default_factory=list)
+    computed_fields: list[str] = Field(default_factory=list)
+    """Fields calculated by the validation layer instead of copied from the document."""

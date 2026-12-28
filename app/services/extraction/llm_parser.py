@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings, get_settings
 from app.schemas import CanonicalInvoice, LLMInvoiceExtraction
+from app.services.extraction.annex15 import has_annex15_goods, needs_classification
 from app.services.extraction.errors import LLMExtractionError
 from app.services.extraction.grounding import ground_invoice
 
@@ -86,7 +87,13 @@ async def parse_invoice_text(text: str) -> CanonicalInvoice:
                 if message.parsed is None:
                     raise LLMExtractionError("The model refused to process the document")
                 answer = message.content
-                return _to_canonical(message.parsed, text)
+                invoice = _to_canonical(message.parsed, text)
+                if needs_classification(invoice):
+                    names = [item.name for item in invoice.line_items]
+                    invoice.annex15_goods = await has_annex15_goods(
+                        client, settings.openai_model, names
+                    )
+                return invoice
             except OpenAIError as error:
                 raise LLMExtractionError(
                     f"OpenAI request failed: {type(error).__name__}"

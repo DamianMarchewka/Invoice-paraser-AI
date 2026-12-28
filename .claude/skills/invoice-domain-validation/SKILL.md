@@ -41,6 +41,6 @@ Wszystkie obliczenia wykonuj na `decimal.Decimal` z zaokrągleniem `ROUND_HALF_U
 
 ## Krok 4: Reguły Biznesowe i Ostrzeżenia (`NEEDS_REVIEW`)
 Nigdy nie odrzucaj dokumentu błędem HTTP 500 z powodu niezgodności podatkowej. Zamiast tego dodaj komunikat do listy `validation_warnings` i ustaw status dokumentu na `NEEDS_REVIEW`:
-- **Mechanizm Podzielonej Płatności (MPP):** Jeśli `totals.total_gross > Decimal("15000.00")` i waluta to `PLN`, ustaw flagę ostrzegawczą sugerującą weryfikację obowiązku MPP (jeśli nie wykryto adnotacji na fakturze).
+- **Mechanizm Podzielonej Płatności (MPP):** Ustaw ostrzeżenie sugerujące weryfikację obowiązku MPP tylko wtedy, gdy spełnione są łącznie warunki: `totals.total_gross > Decimal("15000.00")`, waluta to `PLN`, nie wykryto adnotacji „mechanizm podzielonej płatności” **oraz** faktura dokumentuje towary lub usługi z załącznika nr 15 do ustawy o VAT (np. elektronika, paliwa, stal, odpady, części samochodowe, roboty budowlane) albo nie da się tego ustalić. Usługi IT, programistyczne i szkoleniowe nie są w załączniku nr 15, więc brak adnotacji jest dla nich prawidłowy.
 - **Waluty obce:** Jeśli `currency != "PLN"`, sprawdź obecność kursu przeliczeniowego (`exchange_rate`) oraz kwoty VAT przeliczonej na PLN (wymóg polskiego art. 106e ustawy o VAT).
 - **Logika dat:** Wygeneruj ostrzeżenie, jeśli `sale_date` jest późniejsza niż `issue_date` o więcej niż 30 dni, lub jeśli `due_date < issue_date`.

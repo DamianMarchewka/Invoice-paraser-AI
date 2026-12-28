@@ -15,6 +15,7 @@ import pytest
 from app.schemas import CanonicalInvoice, InvoiceTotals
 from app.services.extraction.llm_parser import parse_invoice_text
 from app.services.extraction.pdf_text import extract_text
+from app.services.validation.validator import validate_invoice
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_LIVE_LLM") != "1", reason="calls the real OpenAI API, set RUN_LIVE_LLM=1"
@@ -209,3 +210,51 @@ def test_bank_account_wrapped_in_side_panel(
     assert isinstance(invoice, CanonicalInvoice)
 
     assert invoice.bank_account == "PL45102010260000910203456789"
+
+
+# Net, VAT and gross after validation has calculated the values that are not printed.
+VALIDATED_TOTALS = {
+    "1": ("7300", "1679", "8979"),
+    "1A": ("6500", "1495", "7995"),
+    "1B": ("3500", "805", "4305"),
+    "2": ("325", "74.75", "399.75"),
+    "2A": ("3614.30", "831.28", "4445.58"),
+    "2B": ("3614.30", "831.28", "4445.58"),
+    "3": ("6200", "1426", "7626"),
+    "3A": ("16500", "3795", "20295"),
+    "3B": ("18600", "4278", "22878"),
+    "4": ("3680", "124", "3804"),
+    "4A": ("-2800", "-644", "-3444"),
+    "4B": ("-1200", "-276", "-1476"),
+    "5": ("1200", "0", "1200"),
+}
+
+
+@pytest.mark.parametrize("name", EXPECTED)
+def test_validated_totals(invoices: dict[str, CanonicalInvoice | BaseException], name: str) -> None:
+    invoice = invoices[name]
+    assert isinstance(invoice, CanonicalInvoice)
+
+    validated = validate_invoice(invoice)
+
+    assert amounts(validated.totals) == as_decimals(VALIDATED_TOTALS[name])
+
+
+@pytest.mark.parametrize("name", ["3A", "3B"])
+def test_it_services_are_not_in_annex_15(
+    invoices: dict[str, CanonicalInvoice | BaseException], name: str
+) -> None:
+    invoice = invoices[name]
+    assert isinstance(invoice, CanonicalInvoice)
+
+    assert invoice.annex15_goods is False
+
+
+async def test_electronics_are_in_annex_15() -> None:
+    text = (
+        "FAKTURA VAT nr FV/1\n[ROW] Nazwa | Ilość | Wartość netto | VAT | Wartość brutto\n"
+        "[ROW] Laptop Dell Latitude | 5 | 20 000,00 | 23% | 24 600,00\n"
+        "[ROW] Razem: | 20 000,00 | 24 600,00"
+    )
+
+    assert (await parse_invoice_text(text)).annex15_goods is True

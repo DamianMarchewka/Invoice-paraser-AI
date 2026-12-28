@@ -166,3 +166,12 @@ def test_calculated_gross_is_replaced_by_the_printed_value() -> None:
     ground_invoice(invoice, None, "Cena netto | Wartość brutto\nAudyt | 100,00 | 123,00")
 
     assert invoice.line_items[0].gross_amount == Decimal("123.00")
+
+
+def test_gross_value_in_the_vat_field_is_moved() -> None:
+    invoice = make_invoice()
+    invoice.totals = InvoiceTotals(total_net=Decimal(-2800), total_vat=Decimal(-3444))
+
+    ground_invoice(invoice, "Razem: -2 800,00 -3 444,00", "Razem: | -2 800,00 | -3 444,00")
+
+    assert invoice.totals == InvoiceTotals(total_net=Decimal(-2800), total_gross=Decimal(-3444))

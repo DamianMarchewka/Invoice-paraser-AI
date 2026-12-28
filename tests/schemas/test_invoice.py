@@ -183,6 +183,8 @@ def test_llm_contract_matches_canonical_model() -> None:
     assert set(llm["properties"]) - {"totals_source"} == set(canonical["properties"]) - {
         "status",
         "validation_warnings",
+        "computed_fields",
+        "annex15_goods",
     }
     assert_same_shape(llm, canonical)
 

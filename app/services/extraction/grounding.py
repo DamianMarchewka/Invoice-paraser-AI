@@ -104,6 +104,11 @@ def _words(text: str) -> set[str]:
 
 
 def _ground_totals(totals: InvoiceTotals, text: str) -> None:
+    net, vat = totals.total_net, totals.total_vat
+    if net is not None and vat is not None and abs(vat) > abs(net):
+        # VAT is never larger than the net amount: the model put the gross value here.
+        totals.total_gross = totals.total_gross if totals.total_gross is not None else vat
+        totals.total_vat = None
     _ground_amounts(totals, text)
     amounts = (totals.total_net, totals.total_gross)
     if totals.total_vat == 0 and None not in amounts and totals.total_net != totals.total_gross:
