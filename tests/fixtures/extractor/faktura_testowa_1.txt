@@ -7,7 +7,7 @@ Data sprzedaży: 11.09.2026
 [ROW] TechSol Sp. z o.o. | PPHU Omega Sp. k.
 [ROW] ul. Świętokrzyska 12, 00-001 Warszawa | ul. Główna 45, 90-002 Łódź
 [ROW] NIP: 5250001234 | NIP: 7251998877
-[ROW] Nazwa towaru / | Ilość | Cena netto | VAT | Wartość brutto
+[ROW] Nazwa towaru / | Ilość | Wartość netto | VAT | Wartość brutto
 usługi
 [ROW] Konsultacje IT - | 1 | 4500.00 PLN | 23% | 5535.00 PLN
 Rozwój architektury

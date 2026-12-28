@@ -7,7 +7,7 @@ Data sprzedaży: 18.09.2026
 [ROW] EduCore Szkolenia s.c. | PPHU Omega Sp. k.
 [ROW] ul. Akademicka 3, 20-004 Lublin | ul. Główna 45, 90-002 Łódź
 [ROW] NIP: 7120004567 | NIP: 7251998877
-[ROW] Nazwa towaru / | Ilość | Cena netto | VAT | Wartość brutto
+[ROW] Nazwa towaru / | Ilość | Wartość netto | VAT | Wartość brutto
 usługi
 [ROW] Certyfikowane | 2 | 3000.00 PLN | zw | 3000.00 PLN
 szkolenie z
