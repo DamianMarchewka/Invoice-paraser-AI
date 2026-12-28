@@ -1,0 +1,124 @@
+Verified 10 synthetic documents.
+Documents: 10, runs: 3
+
+=== Fields ===
+field                              values    ok  wrong  miss  made up  null ok  accuracy
+document_type                          30    30      0     0        0        0    100.0%
+invoice_number                         30    30      0     0        0        0    100.0%
+issue_date                             30    30      0     0        0        0    100.0%
+sale_date                              18    18      0     0        0       12    100.0%
+due_date                               12    12      0     0        5       13    100.0%
+payment_term_days                      12    12      0     0        0       18    100.0%
+seller.name                            30    30      0     0        0        0    100.0%
+seller.tax_id                          30    30      0     0        0        0    100.0%
+seller.address                         30    30      0     0        0        0    100.0%
+buyer.name                             30    30      0     0        0        0    100.0%
+buyer.tax_id                           30    30      0     0        0        0    100.0%
+buyer.address                          30    30      0     0        0        0    100.0%
+exchange_rate                           0     0      0     0        0       30         -
+payment_method                         30    30      0     0        0        0    100.0%
+bank_account                           30    19     11     0        0        0     63.3%
+split_payment                          27    27      0     0        0        3    100.0%
+totals.total_net                       30    30      0     0        0        0    100.0%
+totals.total_vat                       30    30      0     0        0        0    100.0%
+totals.total_gross                     30    30      0     0        0        0    100.0%
+totals.total_vat_pln                    0     0      0     0        0       30         -
+vat_summary[].vat_rate                 48    48      0     0        3        0    100.0%
+vat_summary[].net_amount               48    48      0     0        3        0    100.0%
+vat_summary[].vat_amount               48    48      0     0        3        0    100.0%
+vat_summary[].gross_amount             48    48      0     0        3        0    100.0%
+line_items[].name                     348   336      9     3        0        0     96.6%
+line_items[].quantity                 348   345      0     3        0        0     99.1%
+line_items[].unit                     291   263      0    28       30       27     90.4%
+line_items[].unit_price               348   345      0     3        0        0     99.1%
+line_items[].vat_rate                 348   345      0     3        0        0     99.1%
+line_items[].net_amount               228   225      0     3        0      120     98.7%
+line_items[].gross_amount             291   288      0     3       10       47     99.0%
+correction.corrected_invoices[].invoice_number      6     6      0     0        0        0    100.0%
+correction.corrected_invoices[].issue_date      6     6      0     0        0        0    100.0%
+correction.reason                       6     6      0     0        0        0    100.0%
+correction.totals_before.total_net      6     1      0     5        0        0     16.7%
+correction.totals_before.total_vat      6     1      0     5        0        0     16.7%
+correction.totals_before.total_gross      6     1      0     5        0        0     16.7%
+correction.totals_before.total_vat_pln      0     0      0     0        0        6         -
+correction.totals_after.total_net       6     1      0     5        0        0     16.7%
+correction.totals_after.total_vat       6     1      0     5        0        0     16.7%
+correction.totals_after.total_gross      6     1      0     5        0        0     16.7%
+correction.totals_after.total_vat_pln      0     0      0     0        0        6         -
+ALL                                  2937  2841     20    76       57      312     96.7%
+
+=== Always filled in the ground truth (not part of ALL) ===
+field                              values    ok  wrong  miss  made up  null ok  accuracy
+calculation_mode                       30    30      0     0        0        0    100.0%
+currency                               30    30      0     0        0        0    100.0%
+
+=== By template ===
+field                              values    ok  wrong  miss  made up  null ok  accuracy
+classic                               549   546      3     0        0       18     99.5%
+side_panel                            438   435      3     0       44       49     99.3%
+multipage                             867   864      3     0        3      138     99.7%
+multiline                             492   484      8     0       10       65     98.4%
+correction                            591   512      3    76        0       42     86.6%
+
+=== annex15_goods (no ground truth) ===
+{'None': 27, 'True': 3}
+
+=== Validation ===
+status: {'NEEDS_REVIEW': 17, 'VALID': 13}
+errors: {}
+  11  bank_account: invalid IBAN checksum or length
+   3  vat_summary.23: VAT does not match the rate
+   3  split_payment: check whether the split payment mechanism is required
+
+=== Mismatches (document, field, outcome, expected, actual) ===
+2x 6e0a0a57 bank_account wrong: 'PL30000000007527995307876498' -> '300000000007527995307876498'
+1x 78e40169 bank_account wrong: 'PL30000000007527995307876498' -> '300000000007527995307876498'
+2x 78e40169 bank_account wrong: 'PL30000000007527995307876498' -> 'PL30000000000752799530786498'
+3x bb2b4f0a bank_account wrong: 'PL89000000007224780435702865' -> '890000000007224780435702865'
+3x cfb062db bank_account wrong: 'PL21000000006459786595010412' -> '210000000006459786595010412'
+3x c05065eb correction.totals_after.total_gross missing: '34563.29' -> None
+2x cfb062db correction.totals_after.total_gross missing: '121425.91' -> None
+3x c05065eb correction.totals_after.total_net missing: '28608.85' -> None
+2x cfb062db correction.totals_after.total_net missing: '101253.10' -> None
+3x c05065eb correction.totals_after.total_vat missing: '5954.44' -> None
+2x cfb062db correction.totals_after.total_vat missing: '20172.81' -> None
+3x c05065eb correction.totals_before.total_gross missing: '42351.93' -> None
+2x cfb062db correction.totals_before.total_gross missing: '113357.60' -> None
+3x c05065eb correction.totals_before.total_net missing: '34950.52' -> None
+2x cfb062db correction.totals_before.total_net missing: '94468.43' -> None
+3x c05065eb correction.totals_before.total_vat missing: '7401.41' -> None
+2x cfb062db correction.totals_before.total_vat missing: '18889.17' -> None
+1x 22965de5 due_date invented: None -> '2026-12-31'
+1x 22965de5 due_date invented: None -> '2027-01-01'
+3x bb2b4f0a due_date invented: None -> '2027-01-04'
+2x 05f43390 line_items[].gross_amount invented: None -> '126.55'
+2x 05f43390 line_items[].gross_amount invented: None -> '925.80'
+2x 05f43390 line_items[].gross_amount invented: None -> '11549.72'
+2x 05f43390 line_items[].gross_amount invented: None -> '3691.10'
+2x 05f43390 line_items[].gross_amount invented: None -> '3683.02'
+3x cfb062db line_items[].gross_amount missing: '0.00' -> None
+3x 05f43390 line_items[].name wrong: 'Remont lokalu mieszkalnego służbowego' -> 'Remont lokalu mieszkalnego'
+3x 22965de5 line_items[].name wrong: 'Remont lokalu mieszkalnego służbowego' -> 'Remont lokalu mieszkalnego'
+3x 6e0a0a57 line_items[].name wrong: 'Akumulator samochodowy 74 Ah' -> 'Akumulator samochodowy 74'
+1x cfb062db line_items[].name missing: 'Biurko z regulacją wysokości' -> None
+1x cfb062db line_items[].name missing: 'Papier ksero A4' -> None
+1x cfb062db line_items[].name missing: 'Remont lokalu mieszkalnego służbowego' -> None
+3x cfb062db line_items[].net_amount missing: '0.00' -> None
+3x cfb062db line_items[].quantity missing: '0' -> None
+30x 22965de5 line_items[].unit invented: None -> 'szt.'
+3x c05065eb line_items[].unit missing: 'm2' -> None
+17x c05065eb line_items[].unit missing: 'szt.' -> None
+3x c05065eb line_items[].unit missing: 'godz.' -> None
+2x c05065eb line_items[].unit missing: 'mies.' -> None
+1x cfb062db line_items[].unit missing: 'szt.' -> None
+1x cfb062db line_items[].unit missing: 'karton' -> None
+1x cfb062db line_items[].unit missing: 'usł.' -> None
+3x cfb062db line_items[].unit_price missing: '0.00' -> None
+2x cfb062db line_items[].vat_rate missing: '23' -> None
+1x cfb062db line_items[].vat_rate missing: '8' -> None
+3x 22965de5 vat_summary[].gross_amount invented: None -> '113357.60'
+3x 22965de5 vat_summary[].net_amount invented: None -> '94468.43'
+3x 22965de5 vat_summary[].vat_amount invented: None -> '18889.17'
+3x 22965de5 vat_summary[].vat_rate invented: None -> '23'
+
+API requests: 33
