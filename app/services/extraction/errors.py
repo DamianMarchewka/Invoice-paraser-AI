@@ -8,3 +8,7 @@ class EmptyPDFError(PDFExtractionError):
 
 class LLMExtractionError(Exception):
     """The model did not return usable invoice data. The message never contains invoice data."""
+
+
+class UnsupportedDocumentError(PDFExtractionError):
+    """The file has a format that cannot be parsed yet."""

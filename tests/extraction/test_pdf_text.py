@@ -6,7 +6,7 @@ import pypdfium2 as pdfium
 import pytest
 
 from app.services.extraction.errors import EmptyPDFError, PDFExtractionError
-from app.services.extraction.pdf_text import Word, _is_side_panel, _render_words, extract_text
+from app.services.extraction.pdf_text import Word, _render_words, extract_text, is_side_panel
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 PDFS_BY_NAME = {path.stem: path for path in sorted(DATA_DIR.rglob("*.pdf"))}
@@ -63,8 +63,8 @@ def test_shaded_table_column_is_not_a_panel() -> None:
     column = [make_word("1,00", 400, top) for top in tops]
     rest = [make_word("Item", 50, top) for top in tops]
 
-    assert not _is_side_panel(column, rest)
-    assert _is_side_panel(column, [make_word("Item", 50, top + 5) for top in tops])
+    assert not is_side_panel(column, rest)
+    assert is_side_panel(column, [make_word("Item", 50, top + 5) for top in tops])
 
 
 def test_pages_are_marked() -> None:

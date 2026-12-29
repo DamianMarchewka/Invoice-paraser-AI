@@ -62,26 +62,32 @@ def extract_text(pdf_path: str | Path) -> str:
 
 
 def _render_page(page: Page) -> str:
-    body: list[Word] = page.extract_words()
-    panels: list[tuple[float, list[Word]]] = []
-
-    for box in _find_filled_boxes(page):
-        inside = [word for word in body if _is_inside(word, box)]
-        outside = [word for word in body if not _is_inside(word, box)]
-        if _is_side_panel(inside, outside):
-            panels.append((box[0], inside))
-            body = outside
-
+    body, panels = split_off_panels(page, page.extract_words())
     if not panels:
         return _render_words(body)
 
-    regions = [(x0, "PANEL", words) for x0, words in panels]
+    regions = [(box[0], "PANEL", words) for box, words in panels]
     regions.append((min(word["x0"] for word in body), "BODY", body))
     regions.sort(key=lambda region: region[0])
     return "\n".join(f"--- {name} ---\n{_render_words(words)}" for _, name, words in regions)
 
 
-def _find_filled_boxes(page: Page) -> list[Box]:
+def split_off_panels(
+    page: Page, words: list[Word]
+) -> tuple[list[Word], list[tuple[Box, list[Word]]]]:
+    """Separate the words of side panels from the rest of the page."""
+    body = words
+    panels: list[tuple[Box, list[Word]]] = []
+    for box in find_filled_boxes(page):
+        inside = [word for word in body if is_inside(word, box)]
+        outside = [word for word in body if not is_inside(word, box)]
+        if is_side_panel(inside, outside):
+            panels.append((box, inside))
+            body = outside
+    return body, panels
+
+
+def find_filled_boxes(page: Page) -> list[Box]:
     """Return tall, narrow, filled rectangles, which may be the background of a side panel."""
     boxes = {
         (rect["x0"], rect["top"], rect["x1"], rect["bottom"])
@@ -93,19 +99,19 @@ def _find_filled_boxes(page: Page) -> list[Box]:
     return sorted(boxes)
 
 
-def _is_inside(word: Word, box: Box) -> bool:
+def is_inside(word: Word, box: Box) -> bool:
     x0, top, x1, bottom = box
     center_x = (word["x0"] + word["x1"]) / 2
     center_y = (word["top"] + word["bottom"]) / 2
     return bool(x0 <= center_x <= x1 and top <= center_y <= bottom)
 
 
-def _is_side_panel(inside: list[Word], outside: list[Word]) -> bool:
+def is_side_panel(inside: list[Word], outside: list[Word]) -> bool:
     if not inside or not outside:
         return False
 
     outside_tops = [word["top"] for word in outside]
-    panel_lines = _group_into_lines(inside)
+    panel_lines = group_into_lines(inside)
     aligned = sum(
         any(abs(line[0]["top"] - top) <= ALIGNMENT_TOLERANCE for top in outside_tops)
         for line in panel_lines
@@ -114,12 +120,12 @@ def _is_side_panel(inside: list[Word], outside: list[Word]) -> bool:
 
 
 def _render_words(words: list[Word]) -> str:
-    rows = [_split_into_cells(line) for line in _group_into_lines(words)]
+    rows = [split_into_cells(line) for line in group_into_lines(words)]
     _join_wrapped_cells(rows)
     return "\n".join(_render_row(row) for row in rows if row)
 
 
-def _group_into_lines(words: list[Word]) -> list[list[Word]]:
+def group_into_lines(words: list[Word]) -> list[list[Word]]:
     if not words:
         return []
 
@@ -135,7 +141,7 @@ def _group_into_lines(words: list[Word]) -> list[list[Word]]:
     return [sorted(line, key=lambda word: word["x0"]) for line in lines]
 
 
-def _split_into_cells(line: list[Word]) -> list[Cell]:
+def split_into_cells(line: list[Word]) -> list[Cell]:
     column_gap = COLUMN_GAP * max(_height(word) for word in line)
 
     cells = [[line[0]]]
@@ -170,7 +176,7 @@ def _join_wrapped_cells(rows: list[list[Cell]]) -> None:
 def _find_upper_cell(rows: list[list[Cell]], cell: Cell, start: re.Pattern[str]) -> Cell | None:
     for row in reversed(rows):
         for upper in row:
-            if start.fullmatch(_cell_text(upper)) and _overlaps(upper, cell):
+            if start.fullmatch(cell_text(upper)) and _overlaps(upper, cell):
                 return upper
     return None
 
@@ -181,11 +187,11 @@ def _overlaps(upper: Cell, lower: Cell) -> bool:
 
 def _render_row(row: list[Cell]) -> str:
     """Join cells with ` | `. Lines with more than one cell start with `[ROW]`."""
-    text = " | ".join(_cell_text(cell) for cell in row)
+    text = " | ".join(cell_text(cell) for cell in row)
     return f"[ROW] {text}" if len(row) > 1 else text
 
 
-def _cell_text(cell: Cell) -> str:
+def cell_text(cell: Cell) -> str:
     return " ".join(word["text"] for word in cell)
 
 
