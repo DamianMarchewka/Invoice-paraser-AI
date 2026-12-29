@@ -68,6 +68,8 @@ async def parse_invoice_text(text: str) -> CanonicalInvoice:
         LLMExtractionError: the API failed or the answer is still invalid after all retries.
     """
     settings = get_settings()
+    if settings.openai_api_key is None:
+        raise LLMExtractionError("OPENAI_API_KEY is not set")
     messages: list[ChatCompletionMessageParam] = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": text},
@@ -130,7 +132,7 @@ def _drop_placeholders(value: object) -> object:
 def _create_client(settings: Settings) -> AsyncOpenAI:
     # The SDK itself retries temporary API errors (timeouts, 429, 5xx) with a backoff.
     return AsyncOpenAI(
-        api_key=settings.openai_api_key.get_secret_value(),
+        api_key=settings.openai_api_key.get_secret_value() if settings.openai_api_key else None,
         timeout=settings.openai_timeout_s,
         max_retries=settings.llm_max_retries,
     )

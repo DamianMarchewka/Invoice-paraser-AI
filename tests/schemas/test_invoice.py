@@ -8,7 +8,6 @@ from pydantic import ValidationError
 from app.schemas import (
     CanonicalInvoice,
     DocumentStatus,
-    Invoice,
     InvoiceTotals,
     LLMInvoiceExtraction,
     Party,
@@ -68,22 +67,6 @@ def test_invalid_date_is_rejected() -> None:
 )
 def test_currency_normalization(raw: str | None, expected: str) -> None:
     assert make_invoice(currency=raw).currency == expected
-    assert Invoice.model_validate(LEGACY_INVOICE | {"currency": raw}).currency == expected
-
-
-LEGACY_INVOICE: dict[str, Any] = dict.fromkeys(
-    [
-        "invoice_number",
-        "issue_date",
-        "seller_name",
-        "seller_tax_id",
-        "buyer_name",
-        "buyer_tax_id",
-        "net_amount",
-        "tax_amount",
-        "gross_amount",
-    ]
-)
 
 
 @pytest.mark.parametrize(

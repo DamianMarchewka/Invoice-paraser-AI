@@ -11,10 +11,9 @@ from openai import AsyncOpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from app.schemas import CanonicalInvoice
+from app.services.validation.money import SPLIT_PAYMENT_THRESHOLD
 
 logger = logging.getLogger(__name__)
-
-SPLIT_PAYMENT_THRESHOLD = Decimal("15000.00")
 
 PROMPT = """\
 You classify items from a Polish invoice against annex 15 to the Polish VAT Act.

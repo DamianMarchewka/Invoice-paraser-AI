@@ -3,6 +3,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from app.schemas.types import VatRateCode
 
 GROSZ = Decimal("0.01")
+# Above this gross amount split payment can be mandatory.
+SPLIT_PAYMENT_THRESHOLD = Decimal("15000.00")
 RATE_PERCENT: dict[VatRateCode, int] = {
     "23": 23,
     "8": 8,

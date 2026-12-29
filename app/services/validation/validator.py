@@ -1,27 +1,31 @@
 """Check an invoice against Polish tax rules. Problems become warnings, never exceptions."""
 
+from collections.abc import Sequence
 from decimal import Decimal
 
 from app.schemas import CanonicalInvoice, DocumentStatus, InvoiceTotals, Party
-from app.services.extraction.annex15 import SPLIT_PAYMENT_THRESHOLD
 from app.services.validation.bank_accounts import is_valid_iban
 from app.services.validation.completion import TOTAL_FIELDS, complete_invoice
-from app.services.validation.money import GROSZ, differ, vat_from_net
+from app.services.validation.money import GROSZ, SPLIT_PAYMENT_THRESHOLD, differ, vat_from_net
 from app.services.validation.tax_ids import is_valid_nip
 
 MAX_DAYS_FROM_ISSUE_TO_SALE = 30
 
 
-def validate_invoice(invoice: CanonicalInvoice) -> CanonicalInvoice:
+def validate_invoice(
+    invoice: CanonicalInvoice, extraction_warnings: Sequence[str] = ()
+) -> CanonicalInvoice:
     """Return a completed copy of `invoice` with `validation_warnings` and `status` set.
+
+    `extraction_warnings` come from reading the document and are kept with the new ones.
 
     Warnings never contain names, tax IDs or account numbers.
     """
     result = invoice.model_copy(deep=True)
     result.computed_fields = []
-    warnings = complete_invoice(result)
+    warnings = [*extraction_warnings, *complete_invoice(result)]
 
-    _check_required_fields(result, warnings)
+    warnings.extend(f"{name}: missing" for name in missing_required_fields(result))
     _check_party(result.seller, "seller", warnings)
     _check_party(result.buyer, "buyer", warnings)
     if result.bank_account is not None and not is_valid_iban(result.bank_account):
@@ -31,12 +35,13 @@ def validate_invoice(invoice: CanonicalInvoice) -> CanonicalInvoice:
     _check_dates(result, warnings)
     _check_business_rules(result, warnings)
 
-    result.validation_warnings = warnings
+    result.validation_warnings = list(dict.fromkeys(warnings))
     result.status = DocumentStatus.NEEDS_REVIEW if warnings else DocumentStatus.VALID
     return result
 
 
-def _check_required_fields(invoice: CanonicalInvoice, warnings: list[str]) -> None:
+def missing_required_fields(invoice: CanonicalInvoice) -> list[str]:
+    """Names of the fields without which an invoice cannot be booked."""
     required = {
         "invoice_number": invoice.invoice_number,
         "issue_date": invoice.issue_date,
@@ -44,7 +49,7 @@ def _check_required_fields(invoice: CanonicalInvoice, warnings: list[str]) -> No
         "totals.total_net": invoice.totals.total_net,
         "totals.total_gross": invoice.totals.total_gross,
     }
-    warnings.extend(f"{name}: missing" for name, value in required.items() if value is None)
+    return [name for name, value in required.items() if value is None]
 
 
 def _check_party(party: Party, name: str, warnings: list[str]) -> None:

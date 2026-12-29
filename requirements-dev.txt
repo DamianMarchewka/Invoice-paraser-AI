@@ -1,4 +1,4 @@
--r requirements.txt
+-r requirements-llm.txt
 mypy==2.5.0
 pytest==9.2.0
 pytest-asyncio==1.5.0

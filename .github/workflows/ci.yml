@@ -42,5 +42,5 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
-      # Tests use a local fake OpenAI server, so no API key is needed.
+      # No API key is needed: the LLM fallback is tested against a local fake server.
       - run: pytest

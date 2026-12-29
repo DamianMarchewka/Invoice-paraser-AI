@@ -1,5 +1,4 @@
 import pytest
-from pydantic import ValidationError
 
 from app.core.config import Settings
 
@@ -21,6 +20,7 @@ def test_reads_values_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
 
     settings = load_settings()
 
+    assert settings.openai_api_key is not None
     assert settings.openai_api_key.get_secret_value() == "secret-value"
     assert settings.openai_model == "other-model"
 
@@ -32,9 +32,8 @@ def test_api_key_is_masked_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize("value", [None, ""], ids=["missing", "empty"])
-def test_api_key_is_required(monkeypatch: pytest.MonkeyPatch, value: str | None) -> None:
+def test_api_key_is_optional(monkeypatch: pytest.MonkeyPatch, value: str | None) -> None:
     if value is not None:
         monkeypatch.setenv("OPENAI_API_KEY", value)
 
-    with pytest.raises(ValidationError, match="openai_api_key|OPENAI_API_KEY"):
-        load_settings()
+    assert load_settings().openai_api_key is None

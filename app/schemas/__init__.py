@@ -8,7 +8,6 @@ from app.schemas.invoice import (
     Party,
     VatSummaryRow,
 )
-from app.schemas.legacy import Invoice
 from app.schemas.llm import LLMInvoiceExtraction
 
 __all__ = [
@@ -16,7 +15,6 @@ __all__ = [
     "CorrectedInvoiceRef",
     "CorrectionDetails",
     "DocumentStatus",
-    "Invoice",
     "InvoiceLineItem",
     "InvoiceTotals",
     "LLMInvoiceExtraction",

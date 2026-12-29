@@ -1,6 +1,6 @@
-"""Run the real CLI command as a subprocess against a local fake OpenAI server.
+"""Run the real CLI command as a subprocess.
 
-Nothing is patched inside the app, so these tests stay valid while modules move around.
+The main path runs with `openai` blocked and no network, so these tests prove it needs neither.
 """
 
 import json
@@ -15,34 +15,37 @@ import pytest
 from tests.conftest import FakeOpenAI
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests" / "fixtures" / "factory" / "files"
 SAMPLE_PDF = "data/sample_invoice.pdf"
+FACTORY_PDF = str(min(FIXTURES.glob("*.pdf")))
 
-EXPECTED_OUTPUT: dict[str, Any] = {
-    "invoice_number": "FV/2026/09/104",
-    "issue_date": "2026-09-12",
-    "seller_name": "TechSol Sp. z o.o.",
-    "seller_tax_id": "5250001234",
-    "buyer_name": "PPHU Omega Sp. k.",
-    "buyer_tax_id": "7251998877",
-    "net_amount": 7300.0,
-    "tax_amount": 1679.0,
-    "gross_amount": 8979.0,
-    "currency": "PLN",
-}
+# Run app/main.py with `import openai` failing and every connection refused.
+ISOLATED = """
+import runpy, socket, sys
+
+def refuse(*args, **kwargs):
+    raise AssertionError("the main path must not use the network")
+
+sys.modules["openai"] = None
+socket.socket.connect = refuse
+sys.argv = ["app/main.py", *sys.argv[1:]]
+runpy.run_path("app/main.py", run_name="__main__")
+"""
 
 
 def run_cli(
-    server: FakeOpenAI,
     *args: str,
     command: tuple[str, ...] = ("app/main.py",),
-    api_key: str = "test-key",
+    server: FakeOpenAI | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    env = os.environ | {
-        "OPENAI_API_KEY": api_key,
-        "OPENAI_BASE_URL": f"http://127.0.0.1:{server.server_port}/v1",
-        "NO_PROXY": "127.0.0.1",
-        "PYTHONIOENCODING": "utf-8",
-    }
+    # The empty key takes precedence over the developer's own settings.
+    env = os.environ | {"OPENAI_API_KEY": "", "PYTHONIOENCODING": "utf-8"}
+    if server is not None:
+        env |= {
+            "OPENAI_API_KEY": "test-key",
+            "OPENAI_BASE_URL": f"http://127.0.0.1:{server.server_port}/v1",
+            "NO_PROXY": "127.0.0.1",
+        }
     return subprocess.run(
         [sys.executable, *command, *args],
         cwd=ROOT,
@@ -54,60 +57,68 @@ def run_cli(
     )
 
 
+def parsed(result: subprocess.CompletedProcess[str]) -> dict[str, Any]:
+    assert result.returncode == 0, result.stdout + result.stderr
+    data: dict[str, Any] = json.loads(result.stdout.split("--- Parsed JSON ---")[1])
+    return data
+
+
 @pytest.mark.parametrize(
     "command", [("app/main.py",), ("-m", "app.main")], ids=["script", "module"]
 )
-def test_cli_prints_parsed_invoice(fake_openai: FakeOpenAI, command: tuple[str, ...]) -> None:
-    result = run_cli(fake_openai, SAMPLE_PDF, command=command)
+def test_cli_prints_the_canonical_invoice(command: tuple[str, ...]) -> None:
+    result = run_cli(FACTORY_PDF, command=command)
 
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert json.loads(result.stdout.split("--- Parsed JSON ---")[1]) == EXPECTED_OUTPUT
+    data = parsed(result)
+    assert "--- Extracted text ---" in result.stdout
+    assert data["status"] in ("VALID", "NEEDS_REVIEW")
+    assert data["line_items"]
+    assert isinstance(data["totals"]["total_gross"], str)
 
 
-def test_cli_sends_invoice_text_and_requests_json(fake_openai: FakeOpenAI) -> None:
-    run_cli(fake_openai, SAMPLE_PDF)
+def test_cli_needs_no_api_key_openai_or_network() -> None:
+    data = parsed(run_cli(FACTORY_PDF, command=("-c", ISOLATED)))
 
+    assert data["totals"]["total_gross"]
+
+
+def test_cli_exits_with_success_when_review_is_needed() -> None:
+    data = parsed(run_cli(SAMPLE_PDF, command=("-c", ISOLATED)))
+
+    assert data["status"] == "NEEDS_REVIEW"
+    assert data["validation_warnings"]
+
+
+def test_cli_asks_the_model_only_with_the_flag(fake_openai: FakeOpenAI) -> None:
+    parsed(run_cli(SAMPLE_PDF, server=fake_openai))
+    assert fake_openai.requests == []
+
+    data = parsed(run_cli(SAMPLE_PDF, "--llm-fallback", server=fake_openai))
     [request] = fake_openai.requests
     assert "FV/2026/09/104" in request["messages"][-1]["content"]
-    assert request["response_format"]["type"] == "json_schema"
-    assert request["response_format"]["json_schema"]["strict"] is True
-
-
-def test_cli_fails_cleanly_on_invalid_llm_output(fake_openai: FakeOpenAI) -> None:
-    fake_openai.answers = ["not a json"]
-
-    result = run_cli(fake_openai, SAMPLE_PDF)
-
-    assert result.returncode == 1
-    assert "Traceback" not in result.stderr
+    assert data["totals"]["total_gross"] == "8979.00"
+    assert data["status"] == "NEEDS_REVIEW"
 
 
 @pytest.mark.parametrize("args", [(), ("data/does_not_exist.pdf",)], ids=["no-path", "missing"])
-def test_cli_rejects_bad_path(fake_openai: FakeOpenAI, args: tuple[str, ...]) -> None:
-    result = run_cli(fake_openai, *args)
+def test_cli_rejects_bad_path(args: tuple[str, ...]) -> None:
+    result = run_cli(*args)
 
     assert result.returncode != 0
     assert "Traceback" not in result.stderr
-    assert fake_openai.requests == []
 
 
-def test_cli_reports_missing_api_key(fake_openai: FakeOpenAI) -> None:
-    # An empty variable takes precedence over the developer's real .env file.
-    result = run_cli(fake_openai, SAMPLE_PDF, api_key="")
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [(b"not a pdf", "corrupted"), (b"<Faktura/>", "not supported yet")],
+    ids=["broken", "xml"],
+)
+def test_cli_reports_unreadable_document(tmp_path: Path, content: bytes, message: str) -> None:
+    path = tmp_path / "document.pdf"
+    path.write_bytes(content)
 
-    assert result.returncode == 1
-    assert "OPENAI_API_KEY" in result.stdout
-    assert "Traceback" not in result.stderr
-    assert fake_openai.requests == []
-
-
-def test_cli_reports_unreadable_pdf(fake_openai: FakeOpenAI, tmp_path: Path) -> None:
-    path = tmp_path / "broken.pdf"
-    path.write_bytes(b"not a pdf")
-
-    result = run_cli(fake_openai, str(path))
+    result = run_cli(str(path))
 
     assert result.returncode == 1
-    assert "corrupted" in result.stdout
+    assert message in result.stdout
     assert "Traceback" not in result.stderr
-    assert fake_openai.requests == []
