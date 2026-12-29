@@ -1,0 +1,79 @@
+Rules engine on a held-out factory batch, 2026-12-29, code at 4ec3c1c plus step 6.
+The batch was generated after the rules were finished and was not used to change them:
+invoice-factory generate --count 25 --seed 31337 --difficulty medium
+invoice-factory generate --count 25 --seed 90210 --difficulty hard
+Both into one data directory, then export. The result describes the factory templates only.
+
+Verified 50 synthetic documents.
+Engine: rules
+Documents: 50, runs: 2
+
+=== Fields ===
+field                              values    ok  wrong  miss  made up  null ok  accuracy
+document_type                         100   100      0     0        0        0    100.0%
+invoice_number                        100   100      0     0        0        0    100.0%
+issue_date                            100   100      0     0        0        0    100.0%
+sale_date                              62    62      0     0        0       38    100.0%
+due_date                               48    48      0     0        0       52    100.0%
+payment_term_days                      32    32      0     0        0       68    100.0%
+seller.name                           100   100      0     0        0        0    100.0%
+seller.tax_id                         100   100      0     0        0        0    100.0%
+seller.address                        100   100      0     0        0        0    100.0%
+buyer.name                            100   100      0     0        0        0    100.0%
+buyer.tax_id                          100   100      0     0        0        0    100.0%
+buyer.address                         100   100      0     0        0        0    100.0%
+exchange_rate                           0     0      0     0        0      100         -
+payment_method                         96    96      0     0        0        4    100.0%
+bank_account                           94    94      0     0        0        6    100.0%
+split_payment                          82    82      0     0        0       18    100.0%
+totals.total_net                      100   100      0     0        0        0    100.0%
+totals.total_vat                      100   100      0     0        0        0    100.0%
+totals.total_gross                    100   100      0     0        0        0    100.0%
+totals.total_vat_pln                    0     0      0     0        0      100         -
+vat_summary[].vat_rate                168   168      0     0        0        0    100.0%
+vat_summary[].net_amount              168   168      0     0        0        0    100.0%
+vat_summary[].vat_amount              168   168      0     0        0        0    100.0%
+vat_summary[].gross_amount            168   168      0     0        0        0    100.0%
+line_items[].name                    1708  1708      0     0        0        0    100.0%
+line_items[].quantity                1708  1708      0     0        0        0    100.0%
+line_items[].unit                    1522  1522      0     0        0      186    100.0%
+line_items[].unit_price              1708  1708      0     0        0        0    100.0%
+line_items[].vat_rate                1708  1708      0     0        0        0    100.0%
+line_items[].net_amount              1372  1372      0     0        0      336    100.0%
+line_items[].gross_amount            1394  1394      0     0        0      314    100.0%
+correction.corrected_invoices[].invoice_number     20    20      0     0        0        0    100.0%
+correction.corrected_invoices[].issue_date     20    20      0     0        0        0    100.0%
+correction.reason                      20    20      0     0        0        0    100.0%
+correction.totals_before.total_net     20    20      0     0        0        0    100.0%
+correction.totals_before.total_vat     20    20      0     0        0        0    100.0%
+correction.totals_before.total_gross     20    20      0     0        0        0    100.0%
+correction.totals_before.total_vat_pln      0     0      0     0        0       20         -
+correction.totals_after.total_net      20    20      0     0        0        0    100.0%
+correction.totals_after.total_vat      20    20      0     0        0        0    100.0%
+correction.totals_after.total_gross     20    20      0     0        0        0    100.0%
+correction.totals_after.total_vat_pln      0     0      0     0        0       20         -
+ALL                                 13586 13586      0     0        0     1262    100.0%
+
+=== Always filled in the ground truth (not part of ALL) ===
+field                              values    ok  wrong  miss  made up  null ok  accuracy
+calculation_mode                      100   100      0     0        0        0    100.0%
+currency                              100   100      0     0        0        0    100.0%
+
+=== By template ===
+field                              values    ok  wrong  miss  made up  null ok  accuracy
+classic                              4300  4300      0     0        0      102    100.0%
+multipage                            2374  2374      0     0        0      378    100.0%
+side_panel                           1402  1402      0     0        0      260    100.0%
+multiline                            2324  2324      0     0        0      370    100.0%
+correction                           3186  3186      0     0        0      152    100.0%
+
+=== annex15_goods (no ground truth) ===
+{'None': 100}
+
+=== Validation ===
+status: {'VALID': 92, 'NEEDS_REVIEW': 8}
+errors: {}
+VALID with a wrong amount, date, tax ID or account: 0
+   8  split_payment: check whether the split payment mechanism is required
+
+=== Mismatches (document, field, outcome, expected, actual) ===

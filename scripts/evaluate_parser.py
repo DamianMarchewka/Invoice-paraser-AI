@@ -1,9 +1,11 @@
 """Measure the accuracy of the parser on a set of synthetic invoices with known contents.
 
 The dataset directory holds `manifest.jsonl` and the PDF files it lists. It is only read.
-Nothing is sent to the LLM unless every row is marked synthetic and matches its sha256.
+The deterministic rules are measured by default and nothing leaves the computer. With
+`--engine llm` nothing is sent unless every row is marked synthetic and matches its sha256.
 
-Usage: python scripts/evaluate_parser.py DATASET_DIR [--runs N] [--dry-run] [--out FILE]
+Usage: python scripts/evaluate_parser.py DATASET_DIR [--engine rules|llm] [--runs N]
+       [--dry-run] [--out FILE]
 """
 
 import argparse
@@ -24,10 +26,12 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.schemas import CanonicalInvoice
+from app.schemas import CanonicalInvoice, DocumentStatus
+from app.services.extraction.document import load_document
 from app.services.extraction.errors import LLMExtractionError, PDFExtractionError
-from app.services.extraction.llm_parser import parse_invoice_text
+from app.services.extraction.llm_fallback import parse_with_llm
 from app.services.extraction.pdf_text import extract_text
+from app.services.extraction.rules.parser import parse_layout
 from app.services.validation.validator import validate_invoice
 
 MAX_PARALLEL_DOCUMENTS = 4
@@ -36,6 +40,8 @@ MIN_NAME_SIMILARITY = 0.6
 NOT_SCORED = {"status", "validation_warnings", "computed_fields", "annex15_goods"}
 # Always filled in the ground truth and equal to the defaults of the code, so scored apart.
 ALWAYS_FILLED = ("calculation_mode", "currency")
+# A wrong value of any other field must not stay unnoticed: it changes what gets booked.
+DESCRIPTIVE = ("name", "address", "unit", "payment_method", "reason")
 # Lists and the field used to pair their elements.
 LIST_KEYS = {
     "line_items": "name",
@@ -62,6 +68,13 @@ class Sample:
     template: str
     pdf: bytes
     truth: CanonicalInvoice
+
+
+@dataclass(frozen=True)
+class Parsed:
+    invoice: CanonicalInvoice
+    warnings: list[str]
+    """Problems reported while reading the document."""
 
 
 @dataclass(frozen=True)
@@ -175,6 +188,11 @@ def _show(value: Any) -> str | None:
     return None if value is None else str(value)
 
 
+def is_critical(field: str) -> bool:
+    """True for amounts, dates, numbers, tax IDs, accounts and anything else that is booked."""
+    return field.rsplit(".", 1)[-1] not in DESCRIPTIVE
+
+
 def format_table(results: list[Result], group: Callable[[Result], str]) -> str:
     """Accuracy counts only fields that have a value in the ground truth."""
     counts: dict[str, Counter[Outcome]] = {}
@@ -208,28 +226,32 @@ class RequestCounter(logging.Handler):
 
 
 async def parse_sample(
-    sample: Sample, directory: Path, limit: asyncio.Semaphore
-) -> CanonicalInvoice | str:
+    sample: Sample, directory: Path, limit: asyncio.Semaphore, engine: str
+) -> Parsed | str:
     """Return the parsed invoice or the name of the error."""
     path = directory / f"{hashlib.sha256(sample.pdf).hexdigest()}.pdf"
     path.write_bytes(sample.pdf)
     async with limit:
         try:
-            return await parse_invoice_text(extract_text(path))
+            if engine == "rules":
+                return Parsed(*parse_layout(load_document(path)))
+            return Parsed(await parse_with_llm(extract_text(path)), [])
         except (PDFExtractionError, LLMExtractionError) as error:
             return type(error).__name__
 
 
-async def parse_all(samples: list[Sample], runs: int) -> list[list[CanonicalInvoice | str]]:
+async def parse_all(samples: list[Sample], runs: int, engine: str) -> list[list[Parsed | str]]:
     limit = asyncio.Semaphore(MAX_PARALLEL_DOCUMENTS)
     with tempfile.TemporaryDirectory() as directory:
         return [
-            await asyncio.gather(*(parse_sample(s, Path(directory), limit) for s in samples))
+            await asyncio.gather(
+                *(parse_sample(s, Path(directory), limit, engine) for s in samples)
+            )
             for _ in range(runs)
         ]
 
 
-def report(samples: list[Sample], runs: list[list[CanonicalInvoice | str]]) -> dict[str, Any]:
+def report(samples: list[Sample], runs: list[list[Parsed | str]]) -> dict[str, Any]:
     """Print the report and return it as data."""
     scored: list[Result] = []
     separate: list[Result] = []
@@ -239,8 +261,12 @@ def report(samples: list[Sample], runs: list[list[CanonicalInvoice | str]]) -> d
 
     for number, outputs in enumerate(runs, start=1):
         for sample, output in zip(samples, outputs, strict=True):
-            invoice = None if isinstance(output, str) else output
+            parsed = None if isinstance(output, str) else output
+            invoice = None if parsed is None else parsed.invoice
+            wrong_critical = False
             for result in compare(sample.truth, invoice):
+                if result.outcome not in (Outcome.CORRECT, Outcome.BOTH_NULL):
+                    wrong_critical |= is_critical(result.field)
                 if result.field in ALWAYS_FILLED:
                     separate.append(result)
                     continue
@@ -250,7 +276,10 @@ def report(samples: list[Sample], runs: list[list[CanonicalInvoice | str]]) -> d
                     key = (sample.document_id[:8], result.field, result.outcome.value)
                     mismatches[(*key, result.expected, result.actual)] += 1
 
-            validated = None if invoice is None else validate_invoice(invoice)
+            validated = (
+                None if parsed is None else validate_invoice(parsed.invoice, parsed.warnings)
+            )
+            is_valid = validated is not None and validated.status is DocumentStatus.VALID
             documents.append(
                 {
                     "run": number,
@@ -260,6 +289,7 @@ def report(samples: list[Sample], runs: list[list[CanonicalInvoice | str]]) -> d
                     "annex15_goods": None if invoice is None else invoice.annex15_goods,
                     "status": None if validated is None else validated.status.value,
                     "warnings": [] if validated is None else validated.validation_warnings,
+                    "valid_but_wrong": is_valid and wrong_critical,
                 }
             )
 
@@ -277,6 +307,8 @@ def report(samples: list[Sample], runs: list[list[CanonicalInvoice | str]]) -> d
     print("\n=== Validation ===")
     print("status:", dict(Counter(str(document["status"]) for document in documents)))
     print("errors:", dict(Counter(d["error"] for d in documents if d["error"])))
+    silent = [d["document_id"][:8] for d in documents if d["valid_but_wrong"]]
+    print(f"VALID with a wrong amount, date, tax ID or account: {len(silent)}", *silent)
     for warning, count in Counter(w for d in documents for w in d["warnings"]).most_common():
         print(f"{count:>4}  {warning}")
     print("\n=== Mismatches (document, field, outcome, expected, actual) ===")
@@ -291,6 +323,7 @@ def report(samples: list[Sample], runs: list[list[CanonicalInvoice | str]]) -> d
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Evaluate the invoice parser.")
     parser.add_argument("dataset", type=Path)
+    parser.add_argument("--engine", choices=("rules", "llm"), default="rules")
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--dry-run", action="store_true", help="only verify the dataset")
     parser.add_argument("--out", type=Path, help="write the results as JSON")
@@ -302,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         samples = load_dataset(args.dataset)
     except (DatasetError, OSError, ValueError, KeyError) as error:
-        print(f"Error: nothing was sent to the LLM.\n{error}")
+        print(f"Error: the dataset was not evaluated.\n{error}")
         return 1
     print(f"Verified {len(samples)} synthetic documents.")
     if args.dry_run:
@@ -313,12 +346,14 @@ def main(argv: list[str] | None = None) -> int:
     http_logger.addHandler(counter)
     http_logger.setLevel(logging.INFO)
     try:
-        runs = asyncio.run(parse_all(samples, args.runs))
+        runs = asyncio.run(parse_all(samples, args.runs, args.engine))
     finally:
         http_logger.removeHandler(counter)
 
+    print(f"Engine: {args.engine}")
     data = report(samples, runs)
-    print(f"\nAPI requests: {counter.count}")
+    if args.engine == "llm":
+        print(f"\nAPI requests: {counter.count}")
     if args.out:
         args.out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0
