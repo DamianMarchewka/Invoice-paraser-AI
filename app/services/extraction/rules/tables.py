@@ -28,6 +28,9 @@ class InvoiceTables:
         self.fields = fields
         self.items: list[tuple[Columns, Rows]] = []
         self.vat: list[tuple[Columns, Rows]] = []
+        # Only corrections: items with their state rows, and totals before and after.
+        self.states: list[tuple[Columns, Rows]] = []
+        self.summaries: list[tuple[Columns, Rows]] = []
         self.calculation_mode: CalculationMode = "NET"
 
         for header, rows in _merge(layout):
@@ -36,15 +39,12 @@ class InvoiceTables:
     def _sort(self, header: tuple[str, ...], rows: Rows) -> None:
         names = [cell.lower() for cell in header]
         if names and names[0] in ("stawka vat", "stawka"):
-            columns = {"vat_rate": 0}
-            for key, words in (
-                ("net_amount", "netto"),
-                ("vat_amount", "vat"),
-                ("gross_amount", "brutto"),
-            ):
-                if words in names:
-                    columns[key] = names.index(words)
-            self.vat.append((columns, rows))
+            columns = _columns_of(names, ("net_amount", "vat_amount", "gross_amount"))
+            self.vat.append(({"vat_rate": 0} | columns, rows))
+            return
+        if names and names[0] == self.labels.summary_title:
+            columns = _columns_of(names, ("total_net", "total_vat", "total_gross"))
+            self.summaries.append((columns, rows))
             return
 
         columns = {
@@ -57,7 +57,7 @@ class InvoiceTables:
         if "name" in columns and priced & columns.keys():
             if "cena brutto" in names:
                 self.calculation_mode = "GROSS"
-            self.items.append((columns, rows))
+            (self.states if "state" in columns else self.items).append((columns, rows))
         else:
             self.fields.warnings.append("tables: an unrecognized table was skipped")
 
@@ -71,10 +71,10 @@ class InvoiceTables:
                 if not cells["name"]:
                     self.fields.warnings.append("line_items: a row without a name was skipped")
                     continue
-                result.append(self._line_item(cells, f"line_items.{len(result) + 1}"))
+                result.append(self.line_item(cells, f"line_items.{len(result) + 1}"))
         return result
 
-    def _line_item(self, cells: dict[str, str], path: str) -> InvoiceLineItem:
+    def line_item(self, cells: dict[str, str], path: str) -> InvoiceLineItem:
         quantity, unit = cells.get("quantity", ""), cells.get("unit", "")
         combined = QUANTITY_WITH_UNIT.fullmatch(quantity)
         if combined and "unit" not in cells:
@@ -125,6 +125,12 @@ class InvoiceTables:
             ("total_gross", "gross_amount"),
         ):
             self.fields.add(f"totals.{total}", AMOUNT, cells.get(column, ""))
+
+
+def _columns_of(names: list[str], keys: tuple[str, str, str]) -> Columns:
+    """Find the net, VAT and gross columns of a summary."""
+    words = ("netto", "vat", "brutto")
+    return {key: names.index(word) for key, word in zip(keys, words, strict=True) if word in names}
 
 
 def _merge(layout: PdfLayout) -> Sequence[tuple[tuple[str, ...], Rows]]:

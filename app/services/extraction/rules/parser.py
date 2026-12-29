@@ -6,6 +6,7 @@ Only printed values are copied; missing amounts are calculated later by the vali
 from app.schemas import CanonicalInvoice, InvoiceTotals
 from app.schemas.types import DocumentType
 from app.services.extraction.pdf_layout import PdfLayout
+from app.services.extraction.rules.correction import read_correction, read_state_items
 from app.services.extraction.rules.header import is_split_payment, read_header, read_party
 from app.services.extraction.rules.profiles import select_profile
 from app.services.extraction.rules.tables import InvoiceTables
@@ -42,13 +43,15 @@ def parse_layout(layout: PdfLayout) -> tuple[CanonicalInvoice, list[str]]:
         document_type = "CORRECTION"
 
     tables = InvoiceTables(layout, labels, fields)
-    line_items = []
-    vat_summary = []
+    correction = None
     if document_type == "CORRECTION":
-        fields.warnings.append("correction: corrections are not supported yet")
+        line_items = read_state_items(tables)
+        correction = read_correction(layout, tables)
     else:
         line_items = tables.line_items()
-        vat_summary = tables.vat_summary()
+        if tables.states or tables.summaries:
+            fields.warnings.append("tables: an unrecognized table was skipped")
+    vat_summary = tables.vat_summary()
 
     header = {name: fields.get(name) for name in HEADER_FIELDS}
     invoice = CanonicalInvoice.model_validate(
@@ -67,6 +70,7 @@ def parse_layout(layout: PdfLayout) -> tuple[CanonicalInvoice, list[str]]:
             ),
             "vat_summary": vat_summary,
             "line_items": line_items,
+            "correction": correction,
         }
     )
     return invoice, fields.warnings

@@ -34,7 +34,10 @@ ADAPTERS: dict[str, TypeAdapter[Any]] = {
 }
 
 # "Faktura FV/1", "Faktura VAT nr FV/1": the number must contain a digit.
-TITLE = re.compile(r"faktura(?:\s+vat)?(?:\s+nr\.?)?\s+(?P<number>\S*\d\S*)", re.IGNORECASE)
+TITLE = re.compile(
+    r"faktura(?:\s+vat)?(?:\s+koryguj[ąa]ca)?(?:\s+vat)?(?:\s+nr\.?)?\s+(?P<number>\S*\d\S*)",
+    re.IGNORECASE,
+)
 CURRENCY_SUFFIX = re.compile(r"\s*(?:pln|zł)\.?$", re.IGNORECASE)
 TERM_DAYS = re.compile(r"(\d+)\s*dni", re.IGNORECASE)
 NIP_LABEL = re.compile(r"\bNIP\b", re.IGNORECASE)
