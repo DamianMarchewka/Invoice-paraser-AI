@@ -53,7 +53,7 @@ def test_input_is_not_modified() -> None:
 
 
 def test_missing_amounts_are_calculated_from_lines_without_a_vat_rate() -> None:
-    """Values from faktura_testowa_1A.pdf: only unit prices and gross values are printed."""
+    """Only unit prices and gross values are printed."""
     invoice = validate_invoice(
         make_invoice(
             totals={},

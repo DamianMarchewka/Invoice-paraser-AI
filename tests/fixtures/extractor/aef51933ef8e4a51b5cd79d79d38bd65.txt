@@ -1,0 +1,42 @@
+--- PAGE 1 ---
+FAKTURA VAT FV/2026/12/2
+Data wystawienia: 11.12.2026
+Data sprzedaży: 04.12.2026
+Waluta: PLN
+[ROW] SPRZEDAWCA | NABYWCA
+[ROW] Rumiankor Dystrybucja Test Sp. z o.o. | Pikselum Grupa Test S.A.
+[ROW] ul. Fabryczna 9777/922, 61-256 Świdnica | ul. Ciasna 9535/938, 45-406 Kętrzyn
+[ROW] NIP: 700-492-48-22 | NIP: 100-084-15-91
+[ROW] Lp. | Towar / usługa | Ilość J.m. | Cena netto | VAT | Wartość brutto
+[ROW] 1 | Papier ksero A4 | 6 karton | 105,13 | 23% | 775,86
+[ROW] 2 | Audyt bezpieczeństwa informatycznego | 10 usł. | 7 286,27 | 23% | 89 621,12
+[ROW] 3 | Roboty murarskie | 10,5 m2 | 147,51 | 23% | 1 905,10
+[ROW] 4 | Laptop biurowy 15 cali | 10 szt. | 6 466,31 | 23% | 79 535,61
+[ROW] 5 | Kampania reklamowa w internecie | 4 usł. | 4 146,74 | 23% | 20 401,96
+[ROW] 6 | Papier ksero A4 | 2 karton | 91,10 | 23% | 224,11
+[ROW] 7 | Aparat fotograficzny | 4 szt. | 6 268,91 | 23% | 30 843,04
+[ROW] 8 | Hosting serwera wirtualnego | 6 mies. | 215,45 | 23% | 1 590,02
+[ROW] 9 | Telewizor do sali konferencyjnej | 2 szt. | 6 071,91 | 23% | 14 936,90
+[ROW] 10 | Laptop biurowy 15 cali | 10 szt. | 2 915,45 | 23% | 35 860,04
+[ROW] 11 | Konsola do gier | 10 szt. | 2 209,99 | 23% | 27 182,88
+[ROW] 12 | Telewizor do sali konferencyjnej | 5 szt. | 4 838,51 | 23% | 29 756,84
+[ROW] 13 | Biurko z regulacją wysokości | 3 szt. | 1 650,04 | 23% | 6 088,65
+[ROW] 14 | Telewizor do sali konferencyjnej | 5 szt. | 6 792,27 | 23% | 41 772,46
+[ROW] 15 | Biurko z regulacją wysokości | 10 szt. | 1 581,76 | 23% | 19 455,65
+Do przeniesienia: 399 950,24
+--- PAGE 2 ---
+Z przeniesienia: 399 950,24
+[ROW] Lp. | Towar / usługa | Ilość J.m. | Cena netto | VAT | Wartość brutto
+[ROW] 16 | Licencja na program graficzny | 3 szt. | 2 607,21 | 23% | 9 620,60
+[ROW] 17 | Roboty murarskie | 1 m2 | 127,80 | 23% | 157,19
+[ROW] 18 | Transport towarów | 3 km | 4,31 | 23% | 15,90
+[ROW] 19 | Roboty murarskie | 5 m2 | 157,10 | 23% | 966,17
+[ROW] 20 | Aparat fotograficzny | 7 szt. | 4 670,35 | 23% | 40 211,71
+[ROW] Stawka VAT | Netto | VAT | Brutto
+[ROW] 23% | 366 603,09 | 84 318,72 | 450 921,81
+[ROW] Razem | 366 603,09 | 84 318,72 | 450 921,81
+Razem do zapłaty: 450 921,81 PLN
+Sposób płatności: przelew
+Termin płatności: 7 dni
+Numer rachunku: 78 0000 0000 4769 3080 0315 2021
+Mechanizm podzielonej płatności

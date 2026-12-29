@@ -13,8 +13,6 @@ from tests.conftest import FakeOpenAI
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "factory"
 SAMPLES = load_dataset(FIXTURES)
-# Its table has no borders, so the rules cannot read the items.
-UNREADABLE = ROOT / "data" / "sample_invoice.pdf"
 FALLBACK_NOTE = "llm_fallback: data read by a language model, check every field"
 
 
@@ -52,16 +50,18 @@ async def test_two_runs_give_the_same_result() -> None:
     assert await process_document(path) == await process_document(path)
 
 
-async def test_model_is_not_asked_by_default(fake_openai: FakeOpenAI) -> None:
-    invoice = await process_document(UNREADABLE)
+async def test_model_is_not_asked_by_default(fake_openai: FakeOpenAI, unreadable_pdf: Path) -> None:
+    invoice = await process_document(unreadable_pdf)
 
     assert invoice.status == DocumentStatus.NEEDS_REVIEW
     assert "line_items: no table of items was recognized" in invoice.validation_warnings
     assert fake_openai.requests == []
 
 
-async def test_fallback_result_always_needs_review(fake_openai: FakeOpenAI) -> None:
-    invoice = await process_document(UNREADABLE, use_llm_fallback=True)
+async def test_fallback_result_always_needs_review(
+    fake_openai: FakeOpenAI, unreadable_pdf: Path
+) -> None:
+    invoice = await process_document(unreadable_pdf, use_llm_fallback=True)
 
     assert len(fake_openai.requests) == 1
     assert invoice.totals.total_gross is not None
@@ -71,14 +71,17 @@ async def test_fallback_result_always_needs_review(fake_openai: FakeOpenAI) -> N
 
 @pytest.mark.parametrize("problem", ["api-error", "no-key"])
 async def test_failed_fallback_keeps_the_result_of_the_rules(
-    problem: str, fake_openai: FakeOpenAI, monkeypatch: pytest.MonkeyPatch
+    problem: str,
+    fake_openai: FakeOpenAI,
+    unreadable_pdf: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake_openai.status = 401
     if problem == "no-key":
         monkeypatch.setenv("OPENAI_API_KEY", "")
     fake_openai.answers = [json.dumps({})]
 
-    invoice = await process_document(UNREADABLE, use_llm_fallback=True)
+    invoice = await process_document(unreadable_pdf, use_llm_fallback=True)
 
     assert invoice.invoice_number == "FV/2026/09/104"
     [warning] = [w for w in invoice.validation_warnings if w.startswith("llm_fallback")]

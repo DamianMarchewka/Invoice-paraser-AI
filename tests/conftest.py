@@ -1,6 +1,7 @@
 import json
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from threading import Thread
 from typing import Any
 
@@ -82,3 +83,50 @@ def fake_openai() -> Iterator[FakeOpenAI]:
     server.shutdown()
     server.server_close()
     thread.join()
+
+
+def make_pdf(lines: list[str]) -> bytes:
+    """A one-page PDF with a line of ASCII text per entry and no tables."""
+    escaped = [line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") for line in lines]
+    content = "BT /F1 11 Tf 50 800 Td " + " ".join(f"({line}) Tj 0 -30 Td" for line in escaped)
+    stream = f"{content} ET".encode("ascii")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        (
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 5 0 R"
+            b" /Resources << /Font << /F1 4 0 R >> >> >>"
+        ),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
+    ]
+
+    pdf = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(pdf))
+        pdf += b"%d 0 obj\n%s\nendobj\n" % (number, body)
+    xref = len(pdf)
+    pdf += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    pdf += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    pdf += b"trailer\n<< /Size %d /Root 1 0 R >>\n" % (len(objects) + 1)
+    pdf += b"startxref\n%d\n%%%%EOF\n" % xref
+    return bytes(pdf)
+
+
+@pytest.fixture
+def unreadable_pdf(tmp_path: Path) -> Path:
+    """An invoice without a table of items, which the rules cannot read completely.
+
+    Its values match the answer of the fake model.
+    """
+    path = tmp_path / "unreadable.pdf"
+    path.write_bytes(
+        make_pdf(
+            [
+                "Numer faktury: FV/2026/09/104",
+                "Razem: 7300.00 PLN 8979.00 PLN",
+            ]
+        )
+    )
+    return path

@@ -3,7 +3,7 @@
 ## 1. Project Overview & Evolution Strategy
 System do automatycznego odczytu (IDP/OCR) polskich faktur zakupowych (kosztowych) dla biur rachunkowych oraz ich eksportu do zewnętrznych programów księgowych i systemów do faktur (np. Fakturownia, Optima, Insert, Symfonia, wFirma).
 
-* **Stan obecny (CLI MVP v0.1):** Działający Proof-of-Concept parsujący faktury deterministycznie (`pdfplumber` / XML KSeF + `Pydantic v2`).
+* **Stan obecny (CLI MVP v0.1):** Działający Proof-of-Concept parsujący faktury PDF z warstwą tekstową deterministycznie (`pdfplumber` + `Pydantic v2`), bez LLM i bez kluczy API. XML KSeF, wizualizacja KSeF i kod QR nie są jeszcze obsługiwane.
 
 * **Kierunek rozwoju (Faza 1 -> Faza 2):**
   * **Etap przejściowy (Obecny fokus):** Migracja z CLI do asynchronicznego **FastAPI**, rozbudowa walidacji domenowej (`CanonicalInvoice`), dodanie warstwy **Adapterów** (eksport do ERP) oraz bazy danych. **Kluczowe:** istniejący entrypoint CLI musi pozostać w pełni sprawny po dodaniu FastAPI.
@@ -20,10 +20,11 @@ System do automatycznego odczytu (IDP/OCR) polskich faktur zakupowych (kosztowyc
 ## 3. Architecture & Module Responsibilities ("Core + Adapters")
 System jest podzielony na odizolowane warstwy zgodnie z zasadą SRP (Single Responsibility Principle) — logika biznesowa nigdy nie trafia do CLI ani handlerów endpointów FastAPI:
 
-1. **Warstwa Ekstrakcji i Parsowania (`app/extractor.py`, `app/parser.py` -> docelowo `app/services/extraction/`):**
-   * `extractor.py`: Ładowanie plików źródłowych — obsługa surowego XML KSeF (FA(2)/FA(3)) oraz ekstrakcja tekstu i tabel z PDF przez `pdfplumber` / `PyMuPDF` (w tym odczyt kodu QR KSeF, jeśli występuje). Całkowicie odseparowane od API zewnętrznych.
-   * `parser.py`: **Deterministyczny parser regułowy (Python / regex / współrzędne tabel / XPath)** mapujący wyekstrahowane dane bezpośrednio na kanoniczny model Pydantic (`CanonicalInvoice`) bez udziału LLM. Nie wie nic o docelowych programach księgowych.
-   * *(Opcjonalnie)* `llm_fallback.py`: Izolowany parser awaryjny (OpenAI Structured Outputs / Vision) wywoływany **wyłącznie**, gdy deterministyczny parser rzuci błąd walidacji lub dokument pochodzi spoza standardowych szablonów KSeF/PDF.
+1. **Warstwa Ekstrakcji i Parsowania (`app/services/extraction/`; `app/extractor.py` i `app/parser.py` to cienkie wejścia zgodności):**
+   * `document.py` + `pdf_layout.py`: rozpoznanie pliku po zawartości i układ stron (panele, tabele, linie z pozycjami). Całkowicie odseparowane od API zewnętrznych. XML KSeF (FA(2)/FA(3)) i QR dojdą tutaj.
+   * `rules/`: **Deterministyczny parser regułowy (etykiety, regex, tabele)** mapujący układ na `CanonicalInvoice` bez udziału LLM. Zwraca tylko to, co wydrukowane; nieczytelna lub sprzeczna wartość daje `None` i ostrzeżenie bez treści z faktury. Układy specjalne (np. wizualizacja KSeF) to profile w `rules/profiles.py`, nie osobne parsery. Nie wie nic o programach księgowych.
+   * *(Opcjonalnie)* `llm_fallback.py`: jedyne wejście do parsera LLM (OpenAI Structured Outputs). Działa **wyłącznie** z flagą `--llm-fallback`, gdy reguły zgłosiły problem lub brakuje wymaganych pól; wynik ma zawsze status `NEEDS_REVIEW`. Wymaga `requirements-llm.txt`.
+   * Tabele bez linii nie są czytane (brak układu, na którym można to sprawdzić).
 2. **Warstwa Modeli i Walidacji (`app/schemas.py` -> docelowo `app/schemas/` + `app/services/validation/`):**
    * `schemas.py`: Modele Pydantic v2 (inspirowane strukturą KSeF FA(2)/FA(3)), walidatory pól (NIP modulo 11, IBAN modulo 97, daty ISO, kody walut, spójność matematyczna VAT).
    * Wzbogacanie danych sprzedawcy z API (Biała Lista VAT / GUS) na podstawie NIP-u — **nie ufamy OCR w kwestii nazwy i adresu firmy**.
@@ -50,8 +51,9 @@ app/
 │   └── workflow/       # Orkiestracja (upload -> ekstrakcja -> walidacja -> zapis)
 ├── adapters/           # Pluginy eksportu dla programów księgowych (BaseExporter + implementacje)
 └── workers/            # Zadania w tle (ARQ/Celery)
-data/                   # Przykładowe faktury PDF do testów lokalnych (np. sample_invoice.pdf)
+data/                   # sample_invoice.pdf: fikcyjna faktura z fabryki do ręcznych testów
 tests/                  # Testy jednostkowe i integracyjne (pytest)
+tests/fixtures/factory/ # Faktury z Invoice Test Data Factory z wzorcami (manifest.jsonl)
 ```
 
 ## 5. Domain Rules & Coding Conventions
@@ -65,13 +67,14 @@ tests/                  # Testy jednostkowe i integracyjne (pytest)
 * **Asynchroniczność:** W nowej warstwie FastAPI i adapterach używaj `async/await` dla operacji I/O (httpx, DB, Biała Lista VAT).
 
 ## 6. Security & GDPR (RODO)
-* **Sekrety i klucze API:** Nigdy nie wpisuj kluczy na sztywno; czytaj `OPENAI_API_KEY` z `.env` przez `pydantic-settings`. Tokeny API klientów do zewnętrznych programów księgowych szyfruj w bazie danych przy użyciu `cryptography.fernet`.
+* **Sekrety i klucze API:** Nigdy nie wpisuj kluczy na sztywno; czytaj `OPENAI_API_KEY` z `.env` przez `pydantic-settings` (klucz jest opcjonalny, potrzebny tylko dla `--llm-fallback`). Tokeny API klientów do zewnętrznych programów księgowych szyfruj w bazie danych przy użyciu `cryptography.fernet`.
 * **Zero PII w logach:** Nigdy nie loguj pełnych treści faktur, nazw kontrahentów, numerów NIP ani kont bankowych w logach systemowych — loguj wyłącznie `document_id` i `organization_id`.
 * **Multi-tenancy i retencja:** Każdy dokument w bazie musi być przypisany do `organization_id`, a tymczasowe pliki PDF muszą podlegać automatycznemu usuwaniu po czasie retencji (TTL).
 
 ## 7. Workflow & Definition of Done (Instrukcja dla Claude)
-1. **Małe kroki (Incremental Migration):** Refaktoryzuj obecne repozytorium małymi etapami, nie łamiąc istniejącego przepływu `extractor.py` -> `parser.py` -> `schemas.py`.
+1. **Małe kroki (Incremental Migration):** Refaktoryzuj obecne repozytorium małymi etapami, nie łamiąc istniejącego przepływu `services/extraction` -> `services/validation` -> `services/workflow` -> CLI.
 2. **Język:** Komentarze w kodzie, nazwy zmiennych, schematy i commity pisz w języku **angielskim**; wyjaśnienia w czacie dla użytkownika w języku **polskim**.
 3. **Weryfikacja przed zakończeniem każdego zadania (Obowiązkowe):**
    * Uruchom wszystkie istniejące testy: `.venv/bin/pytest`
-   * Zweryfikuj działanie CLI na pliku testowym: `.venv/bin/python app/main.py data/sample_invoice.pdf`
+   * Zweryfikuj działanie CLI na pliku testowym: `.venv/bin/python app/main.py data/sample_invoice.pdf` (oczekiwane: `"status": "VALID"`, bez klucza API i sieci).
+   * Po zmianie reguł ekstrakcji zmierz trafność na **świeżej** partii z fabryki: `.venv/bin/python scripts/evaluate_parser.py <eksport>`; wymagane co najmniej 99,5% pól i zero dokumentów `VALID` z błędną wartością.

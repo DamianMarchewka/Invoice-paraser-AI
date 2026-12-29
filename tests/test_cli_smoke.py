@@ -15,9 +15,7 @@ import pytest
 from tests.conftest import FakeOpenAI
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURES = ROOT / "tests" / "fixtures" / "factory" / "files"
 SAMPLE_PDF = "data/sample_invoice.pdf"
-FACTORY_PDF = str(min(FIXTURES.glob("*.pdf")))
 
 # Run app/main.py with `import openai` failing and every connection refused.
 ISOLATED = """
@@ -67,7 +65,7 @@ def parsed(result: subprocess.CompletedProcess[str]) -> dict[str, Any]:
     "command", [("app/main.py",), ("-m", "app.main")], ids=["script", "module"]
 )
 def test_cli_prints_the_canonical_invoice(command: tuple[str, ...]) -> None:
-    result = run_cli(FACTORY_PDF, command=command)
+    result = run_cli(SAMPLE_PDF, command=command)
 
     data = parsed(result)
     assert "--- Extracted text ---" in result.stdout
@@ -77,23 +75,25 @@ def test_cli_prints_the_canonical_invoice(command: tuple[str, ...]) -> None:
 
 
 def test_cli_needs_no_api_key_openai_or_network() -> None:
-    data = parsed(run_cli(FACTORY_PDF, command=("-c", ISOLATED)))
+    data = parsed(run_cli(SAMPLE_PDF, command=("-c", ISOLATED)))
 
     assert data["totals"]["total_gross"]
 
 
-def test_cli_exits_with_success_when_review_is_needed() -> None:
-    data = parsed(run_cli(SAMPLE_PDF, command=("-c", ISOLATED)))
+def test_cli_exits_with_success_when_review_is_needed(unreadable_pdf: Path) -> None:
+    data = parsed(run_cli(str(unreadable_pdf), command=("-c", ISOLATED)))
 
     assert data["status"] == "NEEDS_REVIEW"
     assert data["validation_warnings"]
 
 
-def test_cli_asks_the_model_only_with_the_flag(fake_openai: FakeOpenAI) -> None:
-    parsed(run_cli(SAMPLE_PDF, server=fake_openai))
+def test_cli_asks_the_model_only_with_the_flag(
+    fake_openai: FakeOpenAI, unreadable_pdf: Path
+) -> None:
+    parsed(run_cli(str(unreadable_pdf), server=fake_openai))
     assert fake_openai.requests == []
 
-    data = parsed(run_cli(SAMPLE_PDF, "--llm-fallback", server=fake_openai))
+    data = parsed(run_cli(str(unreadable_pdf), "--llm-fallback", server=fake_openai))
     [request] = fake_openai.requests
     assert "FV/2026/09/104" in request["messages"][-1]["content"]
     assert data["totals"]["total_gross"] == "8979.00"

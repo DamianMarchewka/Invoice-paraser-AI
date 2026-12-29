@@ -116,7 +116,7 @@ def test_defaults_are_safe() -> None:
 
 
 def test_correction_holds_signed_differences() -> None:
-    """Values from faktura_testowa_4A.pdf."""
+    """Values of a correction that lowers the price of two items."""
     invoice = make_invoice(
         document_type="CORRECTION",
         totals={"total_net": "-2 800,00", "total_vat": "-644,00", "total_gross": "-3 444,00"},

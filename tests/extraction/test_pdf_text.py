@@ -1,15 +1,24 @@
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 import pdfplumber
 import pypdfium2 as pdfium
 import pytest
 
 from app.services.extraction.errors import EmptyPDFError, PDFExtractionError
-from app.services.extraction.pdf_text import Word, _render_words, extract_text, is_side_panel
+from app.services.extraction.pdf_text import (
+    Word,
+    _render_page,
+    _render_words,
+    extract_text,
+    is_side_panel,
+)
+from scripts.evaluate_parser import load_dataset
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-PDFS_BY_NAME = {path.stem: path for path in sorted(DATA_DIR.rglob("*.pdf"))}
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "factory"
+SAMPLES = load_dataset(FIXTURES)
+PATHS = [FIXTURES / "files" / f"{sample.document_id}.pdf" for sample in SAMPLES]
 MARKERS = {"---", "PAGE", "PANEL", "BODY", "[ROW]", "|"}
 
 
@@ -17,11 +26,35 @@ def make_word(text: str, x0: float, top: float, width: float = 20) -> Word:
     return {"text": text, "x0": x0, "x1": x0 + width, "top": top, "bottom": top + 10}
 
 
-def extract_sample(name: str) -> str:
-    return extract_text(PDFS_BY_NAME[f"faktura_testowa_{name}"])
+def path_of(template: str) -> Path:
+    return next(path for path, s in zip(PATHS, SAMPLES, strict=True) if s.template == template)
 
 
-@pytest.mark.parametrize("pdf_path", PDFS_BY_NAME.values(), ids=lambda path: path.stem)
+class FakePage:
+    """A page with a filled box, for layouts the factory does not produce."""
+
+    width = 600.0
+
+    def __init__(self, words: list[Word], box: tuple[float, float, float, float]) -> None:
+        x0, top, x1, bottom = box
+        self.words = words
+        self.rects: list[dict[str, Any]] = [
+            {
+                "x0": x0,
+                "x1": x1,
+                "top": top,
+                "bottom": bottom,
+                "width": x1 - x0,
+                "height": bottom - top,
+                "fill": True,
+            }
+        ]
+
+    def extract_words(self) -> list[Word]:
+        return self.words
+
+
+@pytest.mark.parametrize("pdf_path", PATHS, ids=lambda path: path.stem[:8])
 def test_no_word_is_lost_or_changed(pdf_path: Path) -> None:
     with pdfplumber.open(pdf_path) as pdf:
         expected = Counter(word["text"] for page in pdf.pages for word in page.extract_words())
@@ -35,27 +68,24 @@ def test_no_word_is_lost_or_changed(pdf_path: Path) -> None:
     assert actual == expected
 
 
-@pytest.mark.parametrize("name", ["3A", "3B"])
-def test_vat_and_total_lines_are_kept(name: str) -> None:
-    text = extract_sample(name)
-
-    assert "Kwota VAT (23%):" in text
-    assert "RAZEM DO ZAPŁATY:" in text
-
-
 def test_left_panel_is_separated_from_body() -> None:
-    panel, body = extract_sample("1A").split("--- BODY ---")
+    panel, body = extract_text(path_of("side_panel")).split("--- BODY ---")
 
-    assert "PL 45 1020 1026 0000 9102\n0345 6789" in panel
-    assert "TechSol" not in panel
-    assert "[ROW] Lp. | Nazwa | Ilość | Cena netto | Wartość brutto" in body
+    assert "NUMER FAKTURY" in panel
+    assert "SPRZEDAWCA" not in panel
+    assert "SPRZEDAWCA" in body
 
 
 def test_right_panel_is_separated_from_body() -> None:
-    body, panel = extract_sample("1B").split("--- PANEL ---")
+    words = [make_word("NABYWCA", 40, top) for top in (100.0, 130.0)]
+    words += [make_word("SPRZEDAWCA", 420, top) for top in (115.0, 145.0)]
 
-    assert "NABYWCA:\nAgencja Pixels S.A." in body
-    assert "SPRZEDAWCA\nHurtownia Grom Sp. z o.o." in panel
+    text = _render_page(FakePage(words, (400.0, 0.0, 600.0, 800.0)))  # type: ignore[arg-type]
+
+    body, panel = text.split("--- PANEL ---")
+    assert "NABYWCA" in body
+    assert "SPRZEDAWCA" in panel
+    assert "SPRZEDAWCA" not in body
 
 
 def test_shaded_table_column_is_not_a_panel() -> None:
@@ -68,12 +98,11 @@ def test_shaded_table_column_is_not_a_panel() -> None:
 
 
 def test_pages_are_marked() -> None:
-    text = extract_sample("2B")
+    text = extract_text(path_of("multipage"))
 
     assert [line for line in text.splitlines() if line.startswith("--- PAGE")] == [
         "--- PAGE 1 ---",
         "--- PAGE 2 ---",
-        "--- PAGE 3 ---",
     ]
 
 
@@ -103,8 +132,9 @@ def test_corrupted_pdf(tmp_path: Path) -> None:
 
 
 def test_wrapped_price_is_joined() -> None:
-    assert "| 1 | kpl. | 12 000,00 | 23% | 14 760,00" in extract_sample("3A")
-    assert "| 1 | kpl. | 15 000,00 | 23% | 18 450,00" in extract_sample("3B")
+    words = [make_word("Item", 0, 0), make_word("12", 100, 0), make_word("000,00", 100, 12)]
+
+    assert _render_words(words) == "[ROW] Item | 12 000,00"
 
 
 def test_number_from_another_column_is_not_joined() -> None:
@@ -120,5 +150,6 @@ def test_complete_number_is_not_joined() -> None:
 
 
 def test_wrapped_price_headers_are_joined() -> None:
-    assert "[ROW] Cena netto | Wartość brutto" in extract_sample("2A")
-    assert "| Cena Netto | VAT | Wartość Netto | Wartość Brutto" in extract_sample("4A")
+    words = [make_word("Cena", 100, 0), make_word("VAT", 200, 6), make_word("netto", 100, 12)]
+
+    assert "Cena netto" in _render_words(words)

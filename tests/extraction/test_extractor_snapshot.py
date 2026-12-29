@@ -1,4 +1,4 @@
-"""Characterization tests: pin the current extractor output for every sample PDF.
+"""Characterization tests: pin the current extractor output for every factory invoice.
 
 Regenerate after an intentional change with: UPDATE_GOLDEN=1 .venv/bin/pytest tests/extraction
 """
@@ -12,9 +12,7 @@ from app.services.extraction.pdf_text import extract_text
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN_DIR = ROOT / "tests" / "fixtures" / "extractor"
-# Keyed by file name, because some samples exist both in data/ and in its subdirectories.
-PDFS_BY_NAME = {path.stem: path for path in sorted((ROOT / "data").rglob("faktura_testowa_*.pdf"))}
-PDF_PATHS = list(PDFS_BY_NAME.values())
+PDF_PATHS = sorted((ROOT / "tests" / "fixtures" / "factory" / "files").glob("*.pdf"))
 
 
 def test_sample_pdfs_are_present() -> None:
@@ -27,6 +25,7 @@ def test_extractor_output_matches_golden_file(pdf_path: Path) -> None:
     actual = extract_text(pdf_path)
 
     if os.getenv("UPDATE_GOLDEN") == "1":
+        GOLDEN_DIR.mkdir(exist_ok=True)
         golden_path.write_text(actual, encoding="utf-8")
 
     assert actual == golden_path.read_text(encoding="utf-8")

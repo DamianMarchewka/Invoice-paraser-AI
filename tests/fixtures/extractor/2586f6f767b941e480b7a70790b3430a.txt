@@ -1,0 +1,32 @@
+--- PAGE 1 ---
+--- PANEL ---
+NUMER FAKTURY
+FV/2026/12/627
+Wystawiono: 19.12.2026
+Waluta: PLN
+Płatność: karta
+Termin: 21 dni
+KONTAKT
+drewnolux@example.com
+tel. +48 000 000 382
+--- BODY ---
+FAKTURA
+SPRZEDAWCA
+Drewnolux Serwis Test S.A.
+ul. Prusa 9770/860, 61-849 Włocławek
+NIP: 500-432-48-48
+NABYWCA
+Cyrkonik Logistyka Test S.A.
+ul. Kosynierów 9639/878, 50-501 Polkowice
+NIP: 200-918-79-46
+[ROW] Lp. Nazwa towaru lub usługi | Ilość | Cena VAT | Wartość netto | Wartość brutto
+brutto
+[ROW] 1 | Ubezpieczenie sprzętu | 4 | 748,10 | zw. | 2 992,40 | 2 992,40
+firmowego
+[ROW] 2 | Badania lekarskie pracowników | 8 | 170,04 | zw. | 1 360,32 | 1 360,32
+[ROW] 3 | Szkolenie zawodowe | 10 | 2 033,10 | zw. | 20 331,00 | 20 331,00
+finansowane publicznie
+[ROW] 4 | Badania lekarskie pracowników | 5 | 219,62 | zw. | 1 098,10 | 1 098,10
+Razem netto: 25 781,82
+Razem VAT: 0,00
+Do zapłaty: 25 781,82 PLN

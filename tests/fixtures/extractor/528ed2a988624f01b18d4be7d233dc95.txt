@@ -1,0 +1,24 @@
+--- PAGE 1 ---
+[ROW] Faktura FV/2026/12/365 | Wystawiono dnia 14.12.2026
+Data dostawy 10.12.2026
+Waluta: PLN
+[ROW] WYSTAWCA | ODBIORCA
+[ROW] Trzmielux Technika Test Sp. z o.o. | Drewnolux Systemy Test S.A.
+[ROW] ul. Malczewskiego 9937/845, 27-727 Rzeszów | ul. Dworcowa 9331/916, 81-172 Jawor
+[ROW] NIP: 300-741-53-26 | NIP: 400-045-81-26
+[ROW] trzmielux@example.com | drewnolux@example.com
+[ROW] tel. +48 000 000 525 | tel. +48 000 000 798
+[ROW] Lp. | Nazwa towaru lub usługi | Ilość | J.m. | Cena brutto | VAT | Wartość netto
+[ROW] 1 | Catering na spotkanie firmowe | 6 | os. | 153,45 | 8% | 852,50
+[ROW] 2 | Materiały opatrunkowe | 8 | kpl. | 83,16 | 8% | 616,00
+[ROW] 3 | Transport towarów | 7 | km | 5,70 | 23% | 32,44
+[ROW] 4 | Konsultacje wdrożeniowe | 7,5 | godz. | 391,37 | 23% | 2 386,41
+[ROW] 5 | Smartfon służbowy | 1 | szt. | 4 059,23 | 23% | 3 300,19
+[ROW] Stawka VAT | Netto | VAT | Brutto
+[ROW] 23% | 5 719,04 | 1 315,37 | 7 034,41
+[ROW] 8% | 1 468,50 | 117,48 | 1 585,98
+[ROW] Razem | 7 187,54 | 1 432,85 | 8 620,39
+Należność ogółem: 8 620,39 PLN
+Sposób płatności: przelew
+Termin płatności: 21.12.2026
+Numer rachunku: 49 0000 0000 8603 4425 9557 6526

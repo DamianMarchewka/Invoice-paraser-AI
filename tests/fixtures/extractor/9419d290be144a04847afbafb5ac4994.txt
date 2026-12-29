@@ -1,0 +1,22 @@
+--- PAGE 1 ---
+[ROW] Faktura FV/2026/12/885 | Wystawiono dnia 17.12.2026
+Data dostawy 08.12.2026
+Waluta: PLN
+[ROW] WYSTAWCA | ODBIORCA
+[ROW] Ulmarex Systemy Test S.A. | Lumigrot Studio Test S.A.
+[ROW] ul. Rataja 9530/805, 26-139 Luboń | ul. Poziomkowa 9414/818, 73-738 Śrem
+[ROW] NIP: 700-627-91-94 | NIP: 900-591-69-84
+[ROW] ulmarex@example.com | lumigrot@example.com
+[ROW] tel. +48 000 000 184 | tel. +48 000 000 868
+[ROW] Lp. | Nazwa towaru lub usługi | Ilość | J.m. | Cena netto | VAT | Wartość netto
+[ROW] 1 | Materiały opatrunkowe | 5 | kpl. | 163,35 | 8% | 816,75
+[ROW] 2 | Catering na spotkanie firmowe | 8 | os. | 128,74 | 8% | 1 029,92
+[ROW] 3 | Licencja na program graficzny | 3 | szt. | 2 023,67 | 23% | 6 071,01
+[ROW] Stawka VAT | Netto | VAT | Brutto
+[ROW] 23% | 6 071,01 | 1 396,33 | 7 467,34
+[ROW] 8% | 1 846,67 | 147,73 | 1 994,40
+[ROW] Razem | 7 917,68 | 1 544,06 | 9 461,74
+Należność ogółem: 9 461,74 PLN
+Sposób płatności: przelew
+Termin płatności: 07.01.2027
+Numer rachunku: 19 0000 0000 2656 5102 6828 2443

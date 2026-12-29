@@ -6,7 +6,10 @@ description: Używaj tego skilla zawsze, gdy modyfikujesz ekstrakcję tekstu z P
 
 # Optymalizacja Ekstrakcji PDF i Promptów LLM
 
-Podczas każdej zmiany w warstwie ekstrakcji (`app/services/extraction/`) postępuj według poniższej procedury:
+## Najpierw: reguły deterministyczne
+Główny przepływ nie używa LLM. Poprawki odczytu rób w `app/services/extraction/rules/` (test przed kodem) i mierz przez `scripts/evaluate_parser.py` na świeżej partii z fabryki. LLM działa tylko przez `llm_fallback.py` z flagą `--llm-fallback`; nie importuj `openai` w głównym przepływie.
+
+Kroki poniżej dotyczą zmian w parserze LLM.
 
 ## Krok 1: Kontrakt Danych (Pydantic First)
 1. **Najpierw schemat, potem prompt:** Nigdy nie dodawaj nowych pól do promptu LLM, dopóki nie zdefiniujesz ich w modelu `CanonicalInvoice` (`app/schemas/invoice.py`).
@@ -34,6 +37,6 @@ Każdy prompt ekstrakcji musi przestrzegać następujących zasad:
 3. **Faktura liczona od brutto / Paragon z NIP:** Weryfikacja flagi `calculation_mode == "GROSS"` i braku rozjazdów o 0.01 PLN.
 4. **Faktura wielostronicowa (Etap 2 - pozycje):** Weryfikacja, czy `line_items` z 2. strony nie są ucinane ani duplikowane.
 
-## Krok 5: Obsługa Błędów, Retry (Self-Correction) i Logowanie (`app/parser.py`, `app/extractor.py`)
+## Krok 5: Obsługa Błędów, Retry (Self-Correction) i Logowanie (`app/services/extraction/llm_parser.py`)
 - **Mechanizm Retry z samo-korekta LLM:** Używaj `client.beta.chat.completions.parse` z `response_format=CanonicalInvoice`. W przypadku wystąpienia `pydantic.ValidationError` lub chwilowych błędów API wykonaj maksymalnie **2 ponowienia (retries)**. Przy `ValidationError` przekaż treść błędu walidacji z powrotem do modelu LLM w kolejnej wiadomości, aby model sam skorygował błędnie sformatowane pole.
 - **Wyjątki domenowe zamiast `print()`:** W modułach bazowych (`extractor.py`, `parser.py`) nie używaj `print()`. Loguj zdarzenia przez standardowy moduł `logging` (pamiętając o zakazie logowania PII z `security-gdpr`) i rzucaj dedykowane wyjątki domenowe (`PDFExtractionError`, `EmptyPDFError`, `LLMExtractionError`), aby zarówno CLI, jak i FastAPI mogły je czysto przechwycić.

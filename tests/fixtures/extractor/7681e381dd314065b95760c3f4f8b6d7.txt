@@ -1,0 +1,24 @@
+--- PAGE 1 ---
+[ROW] Faktura VAT nr FV/2026/12/960 | Data wystawienia: 08.12.2026
+Data sprzedaży: 04.12.2026
+Waluta: PLN
+[ROW] SPRZEDAWCA | NABYWCA
+[ROW] Ulmarex Technika Test Sp. z o.o. | Tarmonia Technika Test S.A.
+[ROW] ul. Starowiejska 9177/962, 66-538 Kościan | ul. Ptasia 9684/847, 49-027 Luboń
+[ROW] NIP: 600-576-73-01 | NIP: 700-467-18-35
+[ROW] ulmarex@example.com | tarmonia@example.com
+[ROW] tel. +48 000 000 689 | tel. +48 000 000 457
+[ROW] Lp. | Nazwa towaru lub usługi | Ilość J.m. | Cena netto | VAT | Wartość netto | Wartość brutto
+[ROW] 1 | Obsługa ładunku w porcie | 2 usł. | 1 089,07 | 0% | 2 178,14 | 2 178,14
+[ROW] 2 | Transport międzynarodowy towarów | 6 usł. | 5 917,28 | 0% | 35 503,68 | 35 503,68
+[ROW] 3 | Transport międzynarodowy towarów | 1 usł. | 7 472,82 | 0% | 7 472,82 | 7 472,82
+[ROW] 4 | Wymiana instalacji elektrycznej | 4 usł. | 5 800,76 | 23% | 23 203,04 | 28 539,74
+[ROW] Stawka VAT | Netto | VAT | Brutto
+[ROW] 23% | 23 203,04 | 5 336,70 | 28 539,74
+[ROW] 0% | 45 154,64 | 0,00 | 45 154,64
+[ROW] Razem | 68 357,68 | 5 336,70 | 73 694,38
+Do zapłaty: 73 694,38 PLN
+Sposób płatności: przelew
+Termin płatności: 29.12.2026
+Numer rachunku: 06 0000 0000 9985 1455 3842 2061
+Mechanizm podzielonej płatności
