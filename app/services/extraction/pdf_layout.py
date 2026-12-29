@@ -4,6 +4,7 @@ Every word belongs either to one table cell or to one line outside the tables. N
 what an invoice is: finding fields is the job of the extraction rules.
 """
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import pairwise
@@ -104,6 +105,11 @@ def split_by_columns(header: Line, rows: Sequence[Line]) -> tuple[tuple[str, ...
     return tuple(result)
 
 
+def join_cell_lines(text: str | None) -> str:
+    """Join the lines of a cell. A word broken after its hyphen gets no space."""
+    return " ".join(re.sub(r"(?<=\S)-\n(?=\S)", "-", text or "").split())
+
+
 def _read_page(number: int, page: Page) -> PdfPage:
     tables = [
         table
@@ -148,5 +154,5 @@ def _read_line(words: list[Word]) -> Line:
 
 
 def _read_table(table: PlumberTable) -> Table:
-    rows = tuple(tuple(" ".join((cell or "").split()) for cell in row) for row in table.extract())
+    rows = tuple(tuple(map(join_cell_lines, row)) for row in table.extract())
     return Table(top=table.bbox[1], rows=rows)

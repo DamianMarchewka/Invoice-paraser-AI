@@ -35,6 +35,8 @@ plik → document.py (typ pliku) → pdf_layout.py (słowa, panele, tabele, lini
 | `app/services/validation/validator.py` | Nowy argument `extraction_warnings`; stała progu MPP przeniesiona do walidacji |
 | `app/core/config.py` | `openai_api_key: SecretStr \| None = None` |
 
+**Odłożone po kroku 3 (decyzja użytkownika):** reguły nie czytają tabel bez linii. `split_by_columns` czeka na prawdziwy układ, na którym da się to sprawdzić; do tego czasu taki dokument ma ostrzeżenie o braku tabeli pozycji.
+
 **Reguły odczytu**
 - Każde pole jest konwertowane osobno typami z `schemas/types.py`. Błąd formatu lub dwie sprzeczne wartości dają `None` i ostrzeżenie ze ścieżką pola, bez wartości (RODO). Nigdy nie dają wyjątku.
 - Parser zwraca tylko to, co wydrukowane. Braki liczy istniejące `completion.py` i oznacza w `computed_fields`.

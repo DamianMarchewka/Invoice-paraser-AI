@@ -8,6 +8,7 @@ from app.services.extraction.pdf_layout import (
     Line,
     PdfLayout,
     Span,
+    join_cell_lines,
     read_layout,
     split_by_columns,
 )
@@ -89,3 +90,17 @@ def test_table_without_borders_is_split_at_header_positions() -> None:
         ("Audit IT", "10,00", "12,30"),
         ("Hosting", "", "24,60"),
     )
+
+
+@pytest.mark.parametrize(
+    ("printed", "text"),
+    [
+        ("procesor 8-\nrdzeniowy", "procesor 8-rdzeniowy"),
+        ("Laptop –\nzestaw", "Laptop – zestaw"),
+        ("rabat -\n10%", "rabat - 10%"),
+        (" 12\n000,00 ", "12 000,00"),
+        (None, ""),
+    ],
+)
+def test_lines_of_a_cell_are_joined(printed: str | None, text: str) -> None:
+    assert join_cell_lines(printed) == text
