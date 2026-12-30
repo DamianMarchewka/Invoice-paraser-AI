@@ -78,3 +78,40 @@ tests/fixtures/factory/ # Faktury z Invoice Test Data Factory z wzorcami (manife
    * Uruchom wszystkie istniejące testy: `.venv/bin/pytest`
    * Zweryfikuj działanie CLI na pliku testowym: `.venv/bin/python app/main.py data/sample_invoice.pdf` (oczekiwane: `"status": "VALID"`, bez klucza API i sieci).
    * Po zmianie reguł ekstrakcji zmierz trafność na **świeżej** partii z fabryki: `.venv/bin/python scripts/evaluate_parser.py <eksport>`; wymagane co najmniej 99,5% pól i zero dokumentów `VALID` z błędną wartością.
+
+
+## 8 Instrukcje dla Claude (Workflow i Jakość Kodu)
+
+## Praca z Git i GitHub (Obowiązkowe)
+- **Nigdy nie rób commitów bezpośrednio na gałąź `main`.**
+- Przed rozpoczęciem każdego nowego zadania zaktualizuj lokalne `main` (`git checkout main && git pull`), a następnie utwórz nową gałąź roboczą (np. `feat/krotki-opis` lub `fix/krotki-opis`).
+- Wprowadzaj małe, logiczne commity.
+- Po zakończeniu pracy i przejściu wszystkich testów lokalnych wypchnij gałąź na GitHuba i utwórz Pull Request komendą `gh pr create --fill` (lub z własnym podsumowaniem zmian).
+- **Nigdy nie wykonuj merge'a Pull Requesta.** Zawsze zostawiaj PR otwarty do mojego osobistego przeglądu i zatwierdzenia.
+
+## Standard opisów commitów (Conventional Commits)
+Wszystkie wiadomości commitów (oraz tytuły Pull Requestów) muszą być zgodne ze specyfikacją **Conventional Commits** w formacie: `<typ>(<opcjonalny-zakres>): <opis w trybie rozkazującym>` (po angielsku).
+
+Dostępne typy:
+- `feat`: nowa funkcjonalność dla użytkownika (np. `feat(api): add CSV export endpoint`)
+- `fix`: naprawa błędu (np. `fix(auth): handle expired token error`)
+- `refactor`: zmiana w kodzie, która nie naprawia błędu ani nie dodaje nowej funkcji
+- `test`: dodanie lub poprawa testów (np. `test(parser): add edge cases for empty input`)
+- `docs`: zmiany wyłącznie w dokumentacji (np. `docs: update CLAUDE.md instructions`)
+- `style`: formatowanie, brakujące średniki itp. (bez zmian w logice kodu)
+- `chore`: zadania techniczne, aktualizacja zależności, konfiguracja CI/narzędzi
+- `perf`: zmiana poprawiająca wydajność
+
+Zasady formatowania:
+- Pierwsza linia (nagłówek) nie powinna przekraczać 72 znaków i nie kończy się kropką.
+- Jeśli zmiana wymaga szerszego wyjaśnienia, dodaj pustą linię pod nagłówkiem i opisz *dlaczego* zmiana została wprowadzona.
+
+## Kontrola jakości przed utworzeniem PR
+Przed wykonaniem `git push` i otwarciem Pull Requesta musisz uruchomić i doprowadzić do sukcesu wszystkie poniższe polecenia (zgodne z naszym CI):
+
+1. Linter: `ruff check app scripts tests`
+2. Formatowanie: `ruff format --check app scripts tests` (jeśli wymaga poprawek, uruchom `ruff format app scripts tests`)
+3. Sprawdzanie typów: `mypy app scripts tests`
+4. Testy jednostkowe: `pytest`
+
+Jeśli którekolwiek z powyższych narzędzi zgłosi błąd, napraw go przed wysłaniem zmian na GitHuba.
