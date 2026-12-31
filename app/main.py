@@ -1,60 +1,47 @@
-from dotenv import load_dotenv
-import os
-import sys
+import argparse
+import asyncio
 import json
+import sys
+from pathlib import Path
 
-load_dotenv()
+# `python app/main.py` puts only `app/` on sys.path; the `app` package needs the project root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-if not os.getenv("OPENAI_API_KEY"):
-    raise ValueError("Missing OPENAI_API_KEY in environment")
-
-try:
-    from extractor import extractor_text
-    from parser import parse_invoice
-    from schemas import Invoice
-except ImportError:
-    print("Error: Could not import modules.")
-    print("Make sure extractor.py, parser.py, schemas.py are available.")
-    sys.exit(1)
+from app.extractor import extractor_text
+from app.services.extraction.errors import PDFExtractionError
+from app.services.workflow.process import process_document
 
 
-def download_path() -> str:
-    if len(sys.argv) < 2:
-        print("Error: No path provided as a program argument!")
-        print("Usage: python main.py <path_to_pdf>")
-        sys.exit(1)
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Read a Polish purchase invoice.")
+    parser.add_argument("path", type=Path, help="PDF with a text layer")
+    parser.add_argument(
+        "--llm-fallback",
+        action="store_true",
+        help="ask OpenAI if the rules cannot read the document (sends its text to OpenAI)",
+    )
+    return parser.parse_args(argv)
 
-    pdf_path = sys.argv[1]
 
-    if not os.path.exists(pdf_path):
-        print(f"Error: The path '{pdf_path}' does not exist.")
-        sys.exit(1)
+def main(argv: list[str] | None = None) -> int:
+    args = parse_arguments(argv)
+    if not args.path.exists():
+        print(f"Error: The path '{args.path}' does not exist.")
+        return 1
 
-    print("Path loaded successfully.")
-    return pdf_path
+    try:
+        invoice = asyncio.run(process_document(args.path, use_llm_fallback=args.llm_fallback))
+        text = extractor_text(args.path)
+    except PDFExtractionError as error:
+        print(f"Error: {error}.")
+        return 1
+
+    print("\n--- Extracted text ---")
+    print(text)
+    print("\n--- Parsed JSON ---")
+    print(json.dumps(invoice.model_dump(mode="json"), indent=2, ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":
-    user_path = download_path()
-
-    extracted_text = extractor_text(user_path)
-
-    print("\n--- Extracted text ---")
-    print(extracted_text)
-
-    try:
-        raw_json = parse_invoice(extracted_text)
-    except Exception as e:
-        print("\n[ERROR] LLM parsing failed:", str(e))
-        sys.exit(1)
-
-    try:
-        invoice = Invoice(**raw_json)
-    except Exception as e:
-        print("\n[ERROR] Schema validation failed:")
-        print(raw_json)
-        print(str(e))
-        sys.exit(1)
-
-    print("\n--- Parsed JSON ---")
-    print(json.dumps(invoice.model_dump(), indent=2, ensure_ascii=False))
+    sys.exit(main())

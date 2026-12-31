@@ -1,0 +1,27 @@
+"""The rules must read every printed field of the factory invoices."""
+
+from pathlib import Path
+
+import pytest
+
+from app.services.extraction.document import load_document
+from app.services.extraction.rules.parser import parse_layout
+from scripts.evaluate_parser import Outcome, Sample, compare, load_dataset
+
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "factory"
+SAMPLES = load_dataset(FIXTURES)
+
+
+@pytest.mark.parametrize("sample", SAMPLES, ids=lambda s: f"{s.template}-{s.document_id[:6]}")
+def test_every_field_matches_the_ground_truth(sample: Sample) -> None:
+    layout = load_document(FIXTURES / "files" / f"{sample.document_id}.pdf")
+
+    invoice, warnings = parse_layout(layout)
+
+    mismatches = [
+        (result.field, result.expected, result.actual)
+        for result in compare(sample.truth, invoice)
+        if result.outcome not in (Outcome.CORRECT, Outcome.BOTH_NULL)
+    ]
+    assert mismatches == []
+    assert warnings == []

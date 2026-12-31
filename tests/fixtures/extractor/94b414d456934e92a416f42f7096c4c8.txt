@@ -1,0 +1,20 @@
+--- PAGE 1 ---
+[ROW] Faktura VAT nr FV/2026/12/925 | Data wystawienia: 05.12.2026
+Data sprzedaży: 29.11.2026
+Waluta: PLN
+[ROW] SPRZEDAWCA | NABYWCA
+[ROW] Pikselum Studio Test Sp. z o.o. | Kaprelo Studio Test Sp. z o.o.
+[ROW] ul. Chmielna 9673/929, 98-495 Wieluń | ul. Tysiąclecia 9318/999, 63-586 Poznań
+[ROW] NIP: 100-095-59-23 | NIP: 300-709-98-07
+[ROW] pikselum@example.com | kaprelo@example.com
+[ROW] tel. +48 000 000 073 | tel. +48 000 000 845
+[ROW] Lp. | Nazwa towaru lub usługi | Ilość J.m. | Cena brutto | VAT | Wartość netto | Wartość brutto
+[ROW] 1 | Smartfon służbowy | 7 szt. | 1 019,92 | 23% | 5 804,42 | 7 139,44
+[ROW] 2 | Toner do drukarki laserowej | 8 szt. | 179,81 | 23% | 1 169,50 | 1 438,48
+[ROW] 3 | Papier ksero A4 | 6 karton | 122,52 | 23% | 597,66 | 735,12
+[ROW] Stawka VAT | Netto | VAT | Brutto
+[ROW] 23% | 7 571,58 | 1 741,46 | 9 313,04
+[ROW] Razem | 7 571,58 | 1 741,46 | 9 313,04
+Do zapłaty: 9 313,04 PLN
+Sposób płatności: gotówka
+Termin płatności: 12.12.2026

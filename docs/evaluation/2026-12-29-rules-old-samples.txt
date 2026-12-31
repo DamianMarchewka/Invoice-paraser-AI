@@ -1,0 +1,20 @@
+Rules engine on the old hand-made samples, 2026-12-29: the only layouts not made by the factory.
+Most have tables without borders, which the rules do not read (see the design document).
+Expected values come from tests/extraction/test_llm_golden.py. The samples are removed in step 7.
+
+Old hand-made samples, rules engine. Items = rows read / rows expected.
+sample     number   seller    buyer      net    gross   items  status
+1              ok       ok       ok  missing  missing     0/2  NEEDS_REVIEW
+1A             ok       ok       ok       ok       ok     0/2  NEEDS_REVIEW
+1B             ok  missing       ok       ok       ok     0/1  NEEDS_REVIEW
+2              ok       ok       ok  missing  missing     0/2  NEEDS_REVIEW
+2A             ok       ok       ok       ok       ok    0/20  NEEDS_REVIEW
+2B             ok       ok       ok       ok       ok    0/20  NEEDS_REVIEW
+3              ok       ok       ok  missing  missing     0/1  NEEDS_REVIEW
+3A             ok       ok       ok  missing       ok     0/2  NEEDS_REVIEW
+3B             ok       ok       ok  missing       ok     0/?  NEEDS_REVIEW
+4              ok       ok       ok  missing  missing     0/3  NEEDS_REVIEW
+4A        missing  missing  missing  missing  missing     0/2  NEEDS_REVIEW
+4B        missing  missing  missing  missing  missing     0/3  NEEDS_REVIEW
+5              ok       ok       ok  missing  missing     0/1  NEEDS_REVIEW
+VALID with a wrong or made up value: 0

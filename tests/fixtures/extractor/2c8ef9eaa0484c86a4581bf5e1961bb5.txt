@@ -1,0 +1,33 @@
+--- PAGE 1 ---
+--- PANEL ---
+NUMER FAKTURY
+FV/2026/12/967
+Wystawiono: 24.12.2026
+Waluta: PLN
+Płatność: przelew
+Termin: 7 dni
+RACHUNEK
+75 0000 0000 0990 8408 5253 1747
+KONTAKT
+gromwit@example.com
+tel. +48 000 000 064
+--- BODY ---
+FAKTURA
+SPRZEDAWCA
+Gromwit Test S.A.
+ul. Żwirowa 9838/947, 35-900 Sosnowiec
+NIP: 600-560-45-62
+NABYWCA
+Orbiwent Grupa Test S.A.
+ul. Przechodnia 9143/847, 81-902 Cieszyn
+NIP: 200-592-33-83
+[ROW] Lp. Nazwa towaru lub usługi | Ilość | Cena VAT | Wartość netto | Wartość brutto
+netto
+[ROW] 1 | Soki owocowe tłoczone | 3 | 33,61 | 5% | 100,83 | 105,87
+[ROW] 2 | Kampania reklamowa w | 6 | 2 790,25 23% | 16 741,50 | 20 592,05
+internecie
+[ROW] 3 | Audyt bezpieczeństwa | 7 | 12 459,91 23% | 87 219,37 | 107 279,83
+informatycznego
+Razem netto: 104 061,70
+Razem VAT: 23 916,05
+Do zapłaty: 127 977,75 PLN

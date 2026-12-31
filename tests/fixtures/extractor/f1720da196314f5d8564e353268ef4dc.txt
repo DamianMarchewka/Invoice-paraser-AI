@@ -1,0 +1,27 @@
+--- PAGE 1 ---
+FAKTURA KORYGUJĄCA FK/2026/12/241
+Data wystawienia korekty: 07.12.2026
+Dotyczy faktury nr FV/2026/11/273 z dnia 22.11.2026
+Przyczyna korekty: Udzielony rabat posprzedażowy
+Waluta: PLN
+[ROW] SPRZEDAWCA | NABYWCA
+[ROW] Flisanto Logistyka Test S.A. | Nivoplex Handel Test Sp. z o.o.
+[ROW] ul. Matejki 9981/944, 60-531 Świdnica | ul. Chełmońskiego 9493/922, 47-989 Ostrołęka
+[ROW] NIP: 200-907-55-49 | NIP: 900-113-24-70
+[ROW] Lp. | Nazwa | Stan | Ilość | Cena brutto | VAT | Netto | Brutto
+[ROW] 1 | Laptop biurowy 15 cali | Było | 2 szt. | 5 446,15 | 23% | 8 855,53 | 10 892,30
+[ROW] Winno być | 2 szt. | 5 446,15 | 23% | 8 855,53 | 10 892,30
+[ROW] Różnica | 0 szt. | 0,00 | 23% | 0,00 | 0,00
+[ROW] 2 | Transport towarów | Było | 1 km | 3,02 | 23% | 2,46 | 3,02
+[ROW] Winno być | 1 km | 3,29 | 23% | 2,67 | 3,29
+[ROW] Różnica | 0 km | 0,27 | 23% | 0,21 | 0,27
+[ROW] 3 | Paliwo do agregatu – dodatek | Było | 10 szt. | 94,13 | 23% | 765,28 | 941,30
+[ROW] Winno być | 10 szt. | 94,13 | 23% | 765,28 | 941,30
+[ROW] Różnica | 0 szt. | 0,00 | 23% | 0,00 | 0,00
+[ROW] Podsumowanie | Netto | VAT | Brutto
+[ROW] Przed korektą | 9 623,27 | 2 213,35 | 11 836,62
+[ROW] Po korekcie | 9 623,48 | 2 213,41 | 11 836,89
+[ROW] Różnica razem | 0,21 | 0,06 | 0,27
+[ROW] Stawka VAT | Netto | VAT | Brutto
+[ROW] 23% | 0,21 | 0,06 | 0,27
+Kwota do dopłaty: 0,27 PLN

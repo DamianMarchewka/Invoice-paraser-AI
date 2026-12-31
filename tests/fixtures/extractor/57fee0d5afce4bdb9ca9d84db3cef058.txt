@@ -1,0 +1,40 @@
+--- PAGE 1 ---
+FAKTURA VAT FV/2026/12/74
+Data wystawienia: 19.12.2026
+Data sprzedaży: 15.12.2026
+Waluta: PLN
+[ROW] SPRZEDAWCA | NABYWCA
+[ROW] Hebanix Logistyka Test Sp. z o.o. | Nartwex Test S.A.
+[ROW] ul. Jaśminowa 9384/904, 02-232 Sieradz | ul. Urocza 9391/838, 41-616 Zakopane
+[ROW] NIP: 900-196-53-65 | NIP: 100-240-08-33
+[ROW] Lp. | Towar / usługa | Ilość J.m. | Cena brutto | VAT | Wartość brutto
+[ROW] 1 | Prenumerata czasopisma specjalistycznego | 6 szt. | 293,52 | 5% | 1 761,12
+[ROW] 2 | Soki owocowe tłoczone | 2 szt. | 24,21 | 5% | 48,42
+[ROW] 3 | Książka branżowa | 1 szt. | 70,87 | 5% | 70,87
+[ROW] 4 | Prenumerata czasopisma specjalistycznego | 3 szt. | 198,78 | 5% | 596,34
+[ROW] 5 | Soki owocowe tłoczone | 8 szt. | 38,48 | 5% | 307,84
+[ROW] 6 | Książka branżowa | 9 szt. | 97,16 | 5% | 874,44
+[ROW] 7 | Soki owocowe tłoczone | 10 szt. | 20,14 | 5% | 201,40
+[ROW] 8 | Książka branżowa | 5 szt. | 128,91 | 5% | 644,55
+[ROW] 9 | Książka branżowa | 7 szt. | 60,53 | 5% | 423,71
+[ROW] 10 | Owoce świeże do biura | 6 skrz. | 89,43 | 5% | 536,58
+[ROW] 11 | Pieczywo i kanapki | 6 szt. | 16,09 | 5% | 96,54
+[ROW] 12 | Prenumerata czasopisma specjalistycznego | 3 szt. | 585,83 | 5% | 1 757,49
+[ROW] 13 | Książka branżowa | 9 szt. | 170,08 | 5% | 1 530,72
+[ROW] 14 | Owoce świeże do biura | 7 skrz. | 121,65 | 5% | 851,55
+[ROW] 15 | Pieczywo i kanapki | 9 szt. | 14,15 | 5% | 127,35
+Do przeniesienia: 9 828,92
+--- PAGE 2 ---
+Z przeniesienia: 9 828,92
+[ROW] Lp. | Towar / usługa | Ilość J.m. | Cena brutto | VAT | Wartość brutto
+[ROW] 16 | Prenumerata czasopisma specjalistycznego | 9 szt. | 206,72 | 5% | 1 860,48
+[ROW] 17 | Owoce świeże do biura | 1 skrz. | 131,92 | 5% | 131,92
+[ROW] 18 | Owoce świeże do biura | 4 skrz. | 66,11 | 5% | 264,44
+[ROW] 19 | Soki owocowe tłoczone | 6 szt. | 35,22 | 5% | 211,32
+[ROW] 20 | Soki owocowe tłoczone | 6 szt. | 35,34 | 5% | 212,04
+[ROW] Stawka VAT | Netto | VAT | Brutto
+[ROW] 5% | 11 913,46 | 595,66 | 12 509,12
+[ROW] Razem | 11 913,46 | 595,66 | 12 509,12
+Razem do zapłaty: 12 509,12 PLN
+Sposób płatności: gotówka
+Termin płatności: 21 dni
